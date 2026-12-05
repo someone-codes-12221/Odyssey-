@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "ODYSSEY",
+  "short_name": "ODYSSEY",
+  "description": "A personal archive for every experience that leaves a trace.",
+  "start_url": "./#/home",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#eae5d9",
+  "theme_color": "#eae5d9",
+  "icons": [
+    {"src": "./assets/icons/odyssey-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
+    {"src": "./assets/icons/odyssey-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable"}
+  ]
+}

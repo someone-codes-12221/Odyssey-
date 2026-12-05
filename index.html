@@ -1,1 +1,52 @@
-
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#eae5d9">
+  <meta name="description" content="ODYSSEY is a personal archive for the films, stories, games and experiences that stay with you.">
+  <meta name="color-scheme" content="light">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/icons/odyssey-icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./assets/icons/odyssey-icon.svg">
+  <link rel="stylesheet" href="./styles/variables.css">
+  <link rel="stylesheet" href="./styles/base.css">
+  <link rel="stylesheet" href="./styles/layout.css">
+  <link rel="stylesheet" href="./styles/components.css">
+  <link rel="stylesheet" href="./styles/pages.css">
+  <title>ODYSSEY — Every experience leaves a trace.</title>
+</head>
+<body>
+  <div class="app-frame" id="app">
+    <header class="site-header">
+      <a class="brand" href="#/home" aria-label="ODYSSEY home">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+          <path d="M20 2.5 24.4 15.6 37.5 20l-13.1 4.4L20 37.5l-4.4-13.1L2.5 20l13.1-4.4L20 2.5Z" fill="currentColor"/>
+          <circle cx="20" cy="20" r="2.2" fill="#eae5d9"/>
+        </svg>
+        <span class="brand-word">ODYSSEY<span class="brand-period">.</span></span>
+      </a>
+      <nav class="primary-nav" aria-label="Primary navigation">
+        <a class="nav-link" href="#/home" data-route-link="home"><span>01</span>Home</a>
+        <a class="nav-link" href="#/library" data-route-link="library"><span>02</span>Library</a>
+        <a class="nav-link nav-add" href="#/add" data-route-link="add"><span class="nav-add-mark" aria-hidden="true">+</span>Add</a>
+        <a class="nav-link" href="#/collections" data-route-link="collections"><span>04</span>Collections</a>
+        <a class="nav-link" href="#/insights" data-route-link="insights"><span>05</span>Insights</a>
+      </nav>
+    </header>
+    <div class="system-row">
+      <span class="system-status"><span class="status-dot" aria-hidden="true"></span><span id="storage-status" role="status" aria-live="polite">Preparing local archive…</span></span>
+      <span class="system-status system-status-right" id="pwa-status">OFFLINE SHELL · CHECKING</span>
+    </div>
+    <main id="page-content" class="page-content" tabindex="-1">
+      <div class="boot-state"><span class="compass-glyph" aria-hidden="true">✣</span><p>Opening your archive…</p></div>
+    </main>
+    <footer class="site-footer">
+      <span>ODYSSEY — A PERSONAL ARCHIVE</span>
+      <span>EVERY EXPERIENCE LEAVES A TRACE.</span>
+    </footer>
+  </div>
+  <noscript><div class="noscript-note">ODYSSEY needs JavaScript enabled to open your archive.</div></noscript>
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

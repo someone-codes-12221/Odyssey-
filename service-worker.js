@@ -1,0 +1,58 @@
+const CACHE_PREFIX = "odyssey-shell-";
+const CACHE_VERSION = "v1";
+const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
+
+const APP_SHELL = [
+  "./", "./index.html", "./manifest.webmanifest",
+  "./styles/variables.css", "./styles/base.css", "./styles/layout.css",
+  "./styles/components.css", "./styles/pages.css",
+  "./src/app.js", "./src/router.js",
+  "./src/core/database.js", "./src/core/storage.js", "./src/core/events.js",
+  "./src/components/shell.js", "./src/components/empty-state.js",
+  "./src/pages/home.js", "./src/pages/library.js", "./src/pages/add.js",
+  "./src/pages/collections.js", "./src/pages/insights.js",
+  "./src/utils/dom.js", "./src/utils/media.js",
+  "./assets/icons/odyssey-icon.svg", "./assets/icons/odyssey-maskable.svg"
+];
+
+const scopedURL = (path) => new URL(path, self.registration.scope).href;
+
+self.addEventListener("install", (event) => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await cache.addAll(APP_SHELL.map(scopedURL));
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil((async () => {
+    const names = await caches.keys();
+    await Promise.all(names
+      .filter((name) => name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME)
+      .map((name) => caches.delete(name)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener("fetch", (event) => {
+  const request = event.request;
+  if (request.method !== "GET") return;
+  const requestURL = new URL(request.url);
+  const scopeURL = new URL(self.registration.scope);
+  if (requestURL.origin !== scopeURL.origin) return;
+
+  event.respondWith((async () => {
+    const cached = await caches.match(request);
+    if (cached) return cached;
+    try {
+      return await fetch(request);
+    } catch (error) {
+      if (request.mode === "navigate") {
+        const fallback = await caches.match(scopedURL("./index.html"));
+        if (fallback) return fallback;
+      }
+      throw error;
+    }
+  })());
+});
