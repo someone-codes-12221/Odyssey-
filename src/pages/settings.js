@@ -19,11 +19,9 @@ export function mountSettings(root) {
   let active = true;
   const fieldset = root.querySelector("#theme-options");
   const status = root.querySelector("#theme-save-status");
-  getThemePreference().then((theme) => {
-    if (!active) return;
-    const selected = fieldset?.querySelector('input[value="' + theme + '"]');
-    if (selected) selected.checked = true;
-  });
+
+  const selected = fieldset?.querySelector('input[value="' + getThemePreference() + '"]');
+  if (selected) selected.checked = true;
 
   fieldset?.addEventListener("change", async (event) => {
     if (event.target.name !== "theme") return;
