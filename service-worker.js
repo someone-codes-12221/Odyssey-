@@ -1,16 +1,22 @@
 const CACHE_PREFIX = "odyssey-shell-";
-const CACHE_VERSION = "v2";
+const CACHE_VERSION = "v3";
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
 const APP_SHELL = [
   "./", "./index.html", "./manifest.webmanifest",
   "./styles/variables.css", "./styles/base.css", "./styles/layout.css",
   "./styles/components.css", "./styles/pages.css", "./styles/responsive-fixes.css",
+  "./styles/theme.css", "./styles/phase2.css",
   "./src/app.js", "./src/router.js",
-  "./src/core/database.js", "./src/core/storage.js", "./src/core/events.js",
+  "./src/core/database.js", "./src/core/storage.js", "./src/core/events.js", "./src/core/theme.js",
   "./src/components/shell.js", "./src/components/empty-state.js",
+  "./src/components/media-card.js", "./src/components/media-form.js",
+  "./src/components/media-detail.js", "./src/components/confirmation-dialog.js",
   "./src/pages/home.js", "./src/pages/library.js", "./src/pages/add.js",
-  "./src/pages/collections.js", "./src/pages/insights.js",
+  "./src/pages/collections.js", "./src/pages/insights.js", "./src/pages/item.js", "./src/pages/settings.js",
+  "./src/modules/library/library.model.js", "./src/modules/library/library.validation.js",
+  "./src/modules/library/library.repository.js", "./src/modules/library/library.service.js",
+  "./src/modules/library/library.events.js",
   "./src/utils/dom.js", "./src/utils/media.js",
   "./assets/icons/odyssey-icon.svg", "./assets/icons/odyssey-maskable.svg"
 ];

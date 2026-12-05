@@ -1,5 +1,5 @@
 const DATABASE_NAME = "odyssey-db";
-const DATABASE_VERSION = 1;
+const DATABASE_VERSION = 2;
 
 export const STORE_NAMES = Object.freeze(["mediaItems", "libraryEntries", "collections", "activityLogs", "syncQueue", "settings"]);
 let databasePromise = null;
@@ -17,33 +17,44 @@ export function handleDatabaseErrors(error, operation = "database operation") {
   return new OdysseyDatabaseError("ODYSSEY could not complete the " + operation + ": " + detail, error);
 }
 
+function ensureStore(database, transaction, name, keyPath) {
+  return database.objectStoreNames.contains(name)
+    ? transaction.objectStore(name)
+    : database.createObjectStore(name, { keyPath });
+}
+
 function createIndex(store, name, keyPath, options = {}) {
   if (!store.indexNames.contains(name)) store.createIndex(name, keyPath, options);
 }
 
+// Version 2 extends existing stores. It never deletes records or changes key paths.
 function upgradeDatabase(database, transaction) {
   let store;
-  store = database.objectStoreNames.contains("mediaItems") ? transaction.objectStore("mediaItems") : database.createObjectStore("mediaItems", { keyPath: "id" });
+  store = ensureStore(database, transaction, "mediaItems", "id");
   createIndex(store, "by-kind", "kind");
   createIndex(store, "by-normalized-title", "normalizedTitle");
+  createIndex(store, "by-provider-key", "externalProvider.key");
 
-  store = database.objectStoreNames.contains("libraryEntries") ? transaction.objectStore("libraryEntries") : database.createObjectStore("libraryEntries", { keyPath: "id" });
+  store = ensureStore(database, transaction, "libraryEntries", "id");
   createIndex(store, "by-media-item", "mediaItemId");
   createIndex(store, "by-status", "status");
   createIndex(store, "by-added-at", "addedAt");
+  createIndex(store, "by-updated-at", "updatedAt");
+  createIndex(store, "by-completed-at", "completedAt");
 
-  store = database.objectStoreNames.contains("collections") ? transaction.objectStore("collections") : database.createObjectStore("collections", { keyPath: "id" });
+  store = ensureStore(database, transaction, "collections", "id");
   createIndex(store, "by-updated-at", "updatedAt");
 
-  store = database.objectStoreNames.contains("activityLogs") ? transaction.objectStore("activityLogs") : database.createObjectStore("activityLogs", { keyPath: "id" });
+  store = ensureStore(database, transaction, "activityLogs", "id");
   createIndex(store, "by-occurred-at", "occurredAt");
   createIndex(store, "by-type", "type");
+  createIndex(store, "by-entry-id", "entryId");
 
-  store = database.objectStoreNames.contains("syncQueue") ? transaction.objectStore("syncQueue") : database.createObjectStore("syncQueue", { keyPath: "id" });
+  store = ensureStore(database, transaction, "syncQueue", "id");
   createIndex(store, "by-status", "status");
   createIndex(store, "by-created-at", "createdAt");
 
-  store = database.objectStoreNames.contains("settings") ? transaction.objectStore("settings") : database.createObjectStore("settings", { keyPath: "key" });
+  store = ensureStore(database, transaction, "settings", "key");
   createIndex(store, "by-updated-at", "updatedAt");
 }
 

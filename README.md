@@ -2,18 +2,16 @@
 
 **Every experience leaves a trace.**
 
-ODYSSEY is a mobile-first personal archive for the films, series, anime, books, manga and games that become part of your story. Phase 1 establishes the responsive application shell, navigation, local database schema and Progressive Web App foundation.
+ODYSSEY is a mobile-first personal media archive for movies, TV shows, anime, books, manga and video games. It is a static, GitHub Pages-friendly web app with local-first storage.
 
 ## Technology
 
-- HTML5 and CSS3
-- Vanilla JavaScript with native ES modules
-- IndexedDB for the local data foundation
-- Service Workers for application-shell caching
-- Web App Manifest for installation
-- Hash-based routing for GitHub Pages compatibility
-
-There is no framework, build step or third-party runtime dependency.
+- HTML5, CSS custom properties and responsive CSS
+- Vanilla JavaScript ES modules
+- IndexedDB (odyssey-db) for durable local records and preferences
+- Service Worker and Web App Manifest for PWA installation/offline shell
+- Hash routing for GitHub Pages repository subpaths
+- No framework, package manager or build step
 
 ## Project structure
 
@@ -21,93 +19,94 @@ There is no framework, build step or third-party runtime dependency.
     ├── index.html
     ├── manifest.webmanifest
     ├── service-worker.js
-    ├── README.md
     ├── assets/icons/
-    │   ├── odyssey-icon.svg
-    │   └── odyssey-maskable.svg
     ├── src/
     │   ├── app.js
     │   ├── router.js
-    │   ├── core/ (database.js, storage.js, events.js)
-    │   ├── components/ (shell.js, empty-state.js)
-    │   ├── pages/ (home.js, library.js, add.js, collections.js, insights.js)
-    │   └── utils/ (dom.js, media.js)
-    └── styles/
-        ├── variables.css
-        ├── base.css
-        ├── layout.css
-        ├── components.css
-        ├── pages.css
-        └── responsive-fixes.css
+    │   ├── core/ (database, storage, events, theme)
+    │   ├── components/ (shell, empty-state, media-card, media-form, media-detail, confirmation-dialog)
+    │   ├── modules/library/ (model, validation, repository, service, events)
+    │   ├── pages/ (home, library, add, collections, insights, item, settings)
+    │   └── utils/ (dom, media)
+    └── styles/ (variables, base, layout, components, pages, responsive-fixes, theme, phase2)
 
 ## Run locally
 
-A local HTTP server is required for ES modules, IndexedDB and service-worker testing. From the repository directory, run:
+Use a local HTTP server from the repository folder:
 
     python -m http.server 8000
 
-Then open:
+Open http://localhost:8000/. No dependency installation or build process is required.
 
-    http://localhost:8000/
+## GitHub Pages deployment
 
-No package installation or build command is needed.
+1. Push to the repository's default branch.
+2. Open Settings → Pages.
+3. Select Deploy from a branch, choose main and /(root), then save.
+4. Open the published repository site, for example https://username.github.io/Odyssey-/.
 
-## Deploy with GitHub Pages
-
-1. Push the project files to the repository's default branch.
-2. Open the repository's **Settings → Pages**.
-3. Choose **Deploy from a branch**.
-4. Select the default branch and the repository root folder.
-5. Save and open the published Pages URL.
-
-The application uses relative asset URLs and derives the service-worker script and scope from the module URL. This supports a project site such as https://username.github.io/Odyssey-/ without assuming the site is hosted at the domain root. Hash routes keep page navigation within the single static entry point.
+The app uses relative URLs for assets and modules. Service-worker scope is derived from the application module URL, so a project page under /Odyssey-/ is supported. Hash routes do not require server rewrite rules.
 
 ## Install on Android
 
-1. Open the published HTTPS site in a Chromium-based Android browser.
-2. Allow the first visit to finish loading so the application shell can be cached.
-3. Open the browser menu and choose **Install app** or **Add to Home screen**.
-4. Launch ODYSSEY from the new home-screen icon.
+Visit the HTTPS Pages site in a Chromium-based browser, allow the first load to finish, then use the browser menu's Install app or Add to Home screen action. The service worker caches the application shell. IndexedDB records remain available offline on the same browser/device.
 
-The service worker caches the app shell only. It does not indiscriminately cache external API responses. Offline support covers the application interface; future remote catalogue features will need their own explicit network and cache policies. Increment CACHE_VERSION in service-worker.js whenever the precached application shell changes.
+## Database schema
 
-## Local database foundation
+Database version is 2. The upgrade from Phase 1 version 1 is additive: it keeps all six original stores and all existing key paths and adds indexes only. It never clears or recreates the database.
 
-The database name is odyssey-db, at schema version 1. The upgrade path creates these stores without inserting example data:
-
-| Store | Key path | Initial indexes |
+| Store | Key path | Role |
 | --- | --- | --- |
-| mediaItems | id | kind, normalizedTitle |
-| libraryEntries | id | mediaItemId, status, addedAt |
-| collections | id | updatedAt |
-| activityLogs | id | occurredAt, type |
-| syncQueue | id | status, createdAt |
-| settings | key | updatedAt |
+| mediaItems | id | Shared media metadata and category metadata |
+| libraryEntries | id | Personal status, progress, rating, notes and completion history |
+| collections | id | Reserved for a later collections phase |
+| activityLogs | id | Local archive activity history |
+| syncQueue | id | Reserved for a future sync phase |
+| settings | key | Local app preferences, including theme |
 
-Database responsibilities live in src/core/database.js. openDatabase() owns the versioned connection, getStore() opens a single store transaction, performTransaction() wraps multi-store work, and requestToPromise() adapts IndexedDB requests. handleDatabaseErrors() normalizes failures for callers.
+Phase 2 adds indexes for provider IDs, updated/completed dates and activity entry IDs. The original Phase 1 indexes remain.
 
-Future schema changes should increment DATABASE_VERSION and add or update stores and indexes inside upgradeDatabase(). Do not rename or repurpose existing key paths once user data exists; use a migration instead. Keep transaction callbacks synchronous when scheduling IndexedDB requests so the browser does not close a transaction between asynchronous steps.
+A media record contains common fields (title, kind, coverUrl, description, year, genres, creator, external provider identity, categoryMetadata, addedAt, updatedAt). A separate library entry contains user-specific status, category-specific progress, notes, rating, completedAt, completionHistory and statusHistory. This separation keeps catalogue metadata independent from an individual archive entry.
 
-## Current implementation — Phase 1
+### Progress by category
 
-- Responsive editorial interface and five working destinations: Home, Library, Add, Collections and Insights.
-- Functional media-type selection on Add, plus working Library category, search-input and sort-control state.
-- IndexedDB v1 initialization with six empty object stores and indexes.
-- PWA manifest, vector app icons, scoped service-worker registration and versioned application-shell cache.
-- Offline navigation fallback to the cached application entry point.
-- No sample library items, fake statistics or fabricated activity.
+- Movies: rewatch count.
+- TV: current season and episode; optional total seasons and episodes in category metadata.
+- Anime: current season/episode; optional total episodes and season note.
+- Books: current page; optional total pages.
+- Manga: current chapter and volume; optional total chapters.
+- Games: completion percentage and playtime; optional platform and developer.
 
-Search and sort controls are interface foundations only; the Phase 1 library has no records to search or sort. Media selection does not yet call an external catalogue. Collections and Insights are honest empty states.
+Numbers are validated before writing. Page, episode, chapter, season and rewatch counts cannot be negative; current progress cannot exceed a known total; completion percentage is limited to 0–100.
+
+## Theme preferences
+
+Settings offers Light Mode, Dark Mode and System Default. The selected value is stored in the existing settings object store under key theme. A small localStorage mirror is read before the stylesheets to avoid a flash while IndexedDB opens; IndexedDB remains the durable source of truth. System Default follows prefers-color-scheme changes.
+
+## Current implementation
+
+### Phase 1 — Foundation
+- Editorial mobile-first application shell and five primary destinations.
+- Hash-based routing, IndexedDB v1, PWA manifest and application-shell cache.
+
+### Phase 2 — Library Engine
+- Universal media model and a separate user library-entry model.
+- Create, read, update and delete records entirely in IndexedDB.
+- Five statuses, completion history, rating, notes and category-specific progress.
+- Library search, category/status filters and sorting.
+- Duplicate review dialog, detail view, status changes and delete confirmation.
+- Live Home archive counts and lists driven by stored records.
+- Light, Dark and System Default themes.
+
+Search and filtering operate on records stored on the current device. No external catalogue API, authentication or cloud sync is included.
 
 ## Development roadmap
 
-- **Phase 1 — Foundation:** app shell, navigation, responsive design, IndexedDB schema and PWA. (Current)
-- **Phase 2 — Personal library:** media records, library-entry workflows, status tracking and local CRUD.
-- **Phase 3 — Catalogue discovery:** external metadata search and media detail matching.
-- **Phase 4 — Collections and notes:** custom collections, descriptions, covers and personal reflections.
-- **Phase 5 — Insights:** real statistics and activity views derived from the user's archive.
-- **Phase 6 — Sync and resilience:** account layer, optional cloud sync, conflict handling and backup/restore.
+- Phase 3 — Catalogue discovery: external metadata search and matching.
+- Phase 4 — Collections and notes: custom collections, descriptions and covers.
+- Phase 5 — Insights: statistics and activity views derived from the archive.
+- Phase 6 — Sync and resilience: optional account layer, cloud sync, conflict handling and backup/restore.
 
-## Scope and privacy
+## Data and privacy
 
-Phase 1 stores only the IndexedDB schema; it does not create demo entries or send personal data to a server. Authentication, cloud synchronization, catalogue APIs, reviews, collection editing, computed statistics and recommendation systems are intentionally out of scope.
+Your media metadata, library entries, notes, ratings, progress and theme preference are stored locally in this browser's IndexedDB. Clearing site data in the browser can remove this archive. Phase 2 does not transmit personal archive data to a server.

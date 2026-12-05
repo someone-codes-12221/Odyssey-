@@ -1,28 +1,45 @@
 import { renderShell } from "./components/shell.js";
-import { renderHome } from "./pages/home.js";
+import { renderHome, mountHome } from "./pages/home.js";
 import { renderLibrary, mountLibrary } from "./pages/library.js";
 import { renderAdd, mountAdd } from "./pages/add.js";
 import { renderCollections } from "./pages/collections.js";
 import { renderInsights } from "./pages/insights.js";
+import { renderItemPage, mountItemPage } from "./pages/item.js";
+import { renderSettings, mountSettings } from "./pages/settings.js";
 
 const routes = {
-  home: { render: renderHome },
+  home: { render: renderHome, mount: mountHome },
   library: { render: renderLibrary, mount: mountLibrary },
   add: { render: renderAdd, mount: mountAdd },
   collections: { render: renderCollections },
-  insights: { render: renderInsights }
+  insights: { render: renderInsights },
+  settings: { render: renderSettings, mount: mountSettings },
+  item: { render: renderItemPage, mount: mountItemPage }
 };
 
-function readRoute() {
-  const hash = window.location.hash;
-  if (!hash || !hash.startsWith("#/")) return "home";
-  const name = hash.slice(2).split("/")[0].split("?")[0];
-  return Object.prototype.hasOwnProperty.call(routes, name) ? name : "home";
+let activeCleanup = null;
+let renderSequence = 0;
+
+function readLocation() {
+  const hash = window.location.hash || "#/home";
+  const [path, queryString = ""] = hash.slice(2).split("?");
+  const parts = path.split("/").filter(Boolean);
+  const name = routes[parts[0]] ? parts[0] : "home";
+  const query = new URLSearchParams(queryString);
+  return {
+    name,
+    params: {
+      id: name === "item" ? decodeURIComponent(parts[1] || "") : "",
+      editId: query.get("edit") || "",
+      kind: query.get("kind") || "movie"
+    }
+  };
 }
 
 function updateNavigation(activeRoute) {
+  const selectedRoute = activeRoute === "item" ? "library" : activeRoute;
   document.querySelectorAll("[data-route-link]").forEach((link) => {
-    const active = link.dataset.routeLink === activeRoute;
+    const active = link.dataset.routeLink === selectedRoute;
     link.classList.toggle("is-active", active);
     if (active) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
@@ -32,12 +49,22 @@ function updateNavigation(activeRoute) {
 function renderCurrentRoute() {
   const page = document.getElementById("page-content");
   if (!page) return;
-  const requestedRoute = readRoute();
-  const route = routes[requestedRoute];
-  page.innerHTML = route.render();
-  updateNavigation(requestedRoute);
-  document.title = "ODYSSEY — " + requestedRoute.charAt(0).toUpperCase() + requestedRoute.slice(1);
-  if (typeof route.mount === "function") route.mount(page);
+  if (typeof activeCleanup === "function") activeCleanup();
+  activeCleanup = null;
+
+  const sequence = ++renderSequence;
+  const location = readLocation();
+  const route = routes[location.name];
+  page.innerHTML = route.render(location.params);
+  updateNavigation(location.name);
+  document.title = "ODYSSEY — " + (location.name === "item" ? "Archive Entry" : location.name.charAt(0).toUpperCase() + location.name.slice(1));
+  page.focus({ preventScroll: true });
+
+  if (typeof route.mount === "function") {
+    const cleanup = route.mount(page, location.params);
+    if (sequence === renderSequence && typeof cleanup === "function") activeCleanup = cleanup;
+    else if (typeof cleanup === "function") cleanup();
+  }
 }
 
 export function initRouter() {

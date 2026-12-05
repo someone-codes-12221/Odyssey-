@@ -5,7 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#eae5d9">
   <meta name="description" content="ODYSSEY is a personal archive for the films, stories, games and experiences that stay with you.">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      var theme = "system";
+      try {
+        var saved = localStorage.getItem("odyssey.theme.v1");
+        if (saved === "light" || saved === "dark" || saved === "system") theme = saved;
+      } catch (error) {}
+      document.documentElement.dataset.theme = theme;
+      document.documentElement.dataset.themeReady = "false";
+      document.documentElement.style.colorScheme = theme === "system" ? "light dark" : theme;
+    })();
+  </script>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./assets/icons/odyssey-icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./assets/icons/odyssey-icon.svg">
@@ -15,6 +27,8 @@
   <link rel="stylesheet" href="./styles/components.css">
   <link rel="stylesheet" href="./styles/pages.css">
   <link rel="stylesheet" href="./styles/responsive-fixes.css">
+  <link rel="stylesheet" href="./styles/theme.css">
+  <link rel="stylesheet" href="./styles/phase2.css">
   <title>ODYSSEY — Every experience leaves a trace.</title>
 </head>
 <body>
@@ -34,6 +48,7 @@
         <a class="nav-link" href="#/collections" data-route-link="collections"><span>04</span>Collections</a>
         <a class="nav-link" href="#/insights" data-route-link="insights"><span>05</span>Insights</a>
       </nav>
+      <a class="settings-shortcut" href="#/settings" aria-label="Settings">⚙ <span>SETTINGS</span></a>
     </header>
     <div class="system-row">
       <span class="system-status"><span class="status-dot" aria-hidden="true"></span><span id="storage-status" role="status" aria-live="polite">Preparing local archive…</span></span>

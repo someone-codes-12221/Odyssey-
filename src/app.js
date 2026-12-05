@@ -1,5 +1,6 @@
 import { initRouter } from "./router.js";
 import { openDatabase } from "./core/database.js";
+import { initializeTheme } from "./core/theme.js";
 
 const storageStatus = document.getElementById("storage-status");
 const pwaStatus = document.getElementById("pwa-status");
@@ -32,20 +33,23 @@ async function registerOfflineShell() {
   try {
     const scriptURL = new URL("../service-worker.js", import.meta.url);
     const scopeURL = new URL("../", import.meta.url);
-    const registration = await navigator.serviceWorker.register(scriptURL, {
-      scope: scopeURL.pathname,
-      updateViaCache: "none"
-    });
+    const registration = await navigator.serviceWorker.register(scriptURL, { scope: scopeURL.pathname, updateViaCache: "none" });
     setStatus(pwaStatus, registration.active ? "OFFLINE SHELL ACTIVE" : "OFFLINE WORKER REGISTERED", "ready");
-    navigator.serviceWorker.ready.then(() => {
-      setStatus(pwaStatus, "OFFLINE SHELL ACTIVE", "ready");
-    });
+    navigator.serviceWorker.ready.then(() => setStatus(pwaStatus, "OFFLINE SHELL ACTIVE", "ready"));
   } catch (error) {
     setStatus(pwaStatus, "OFFLINE SETUP UNAVAILABLE", "error");
     window.dispatchEvent(new CustomEvent("odyssey:pwa-error", { detail: { message: error.message } }));
   }
 }
 
-initRouter();
-initializeLocalDatabase();
-registerOfflineShell();
+async function boot() {
+  await initializeTheme();
+  initRouter();
+  initializeLocalDatabase();
+  registerOfflineShell();
+}
+
+boot().catch((error) => {
+  setStatus(storageStatus, "STARTUP ERROR", "error");
+  console.error("ODYSSEY startup failed", error);
+});

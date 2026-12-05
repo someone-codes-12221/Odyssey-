@@ -1,0 +1,19 @@
+import { escapeHTML } from "../utils/dom.js";
+import { getMediaType, getMediaStatus } from "../utils/media.js";
+
+export function renderMediaCard(record, options = {}) {
+  const item = record.mediaItem;
+  const entry = record.entry;
+  const type = getMediaType(item.kind);
+  const status = getMediaStatus(entry.status);
+  const cover = item.coverUrl
+    ? '<img class="media-card-cover" src="' + escapeHTML(item.coverUrl) + '" alt="" loading="lazy" referrerpolicy="no-referrer">'
+    : '<span class="media-card-cover-placeholder" aria-hidden="true">' + escapeHTML(type.symbol) + '</span>';
+  const rating = entry.rating === null || entry.rating === undefined ? "" : '<span class="media-card-rating">✳ ' + escapeHTML(entry.rating) + '/10</span>';
+  const compact = options.compact ? " media-card-compact" : "";
+  return '<a class="media-card' + compact + '" href="#/item/' + encodeURIComponent(entry.id) + '">' +
+    '<span class="media-card-art">' + cover + '</span>' +
+    '<span class="media-card-info"><span class="media-card-meta">' + escapeHTML(type.label) + ' <i>·</i> ' + escapeHTML(status.label) + '</span>' +
+    '<strong class="media-card-title">' + escapeHTML(item.title) + '</strong><span class="media-card-foot">' + (item.year ? escapeHTML(item.year) : "ADDED " + escapeHTML(new Date(entry.addedAt).toLocaleDateString())) + rating + '</span></span>' +
+  '</a>';
+}
