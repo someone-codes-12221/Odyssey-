@@ -1,0 +1,27 @@
+/* Phase 1 accessibility refinements */
+.filter-chip {
+  min-height: 44px;
+}
+
+.clear-search {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+}
+
+.insight-footnote {
+  position: relative;
+  z-index: 1;
+  margin-top: 22px;
+  color: var(--muted);
+  font-size: 8px;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+}
+
+@media (max-width: 390px) {
+  .site-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

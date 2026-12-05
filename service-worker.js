@@ -1,11 +1,11 @@
 const CACHE_PREFIX = "odyssey-shell-";
-const CACHE_VERSION = "v1";
+const CACHE_VERSION = "v2";
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
 const APP_SHELL = [
   "./", "./index.html", "./manifest.webmanifest",
   "./styles/variables.css", "./styles/base.css", "./styles/layout.css",
-  "./styles/components.css", "./styles/pages.css",
+  "./styles/components.css", "./styles/pages.css", "./styles/responsive-fixes.css",
   "./src/app.js", "./src/router.js",
   "./src/core/database.js", "./src/core/storage.js", "./src/core/events.js",
   "./src/components/shell.js", "./src/components/empty-state.js",

@@ -22,35 +22,23 @@ There is no framework, build step or third-party runtime dependency.
     ├── manifest.webmanifest
     ├── service-worker.js
     ├── README.md
-    ├── assets/
-    │   └── icons/
-    │       ├── odyssey-icon.svg
-    │       └── odyssey-maskable.svg
+    ├── assets/icons/
+    │   ├── odyssey-icon.svg
+    │   └── odyssey-maskable.svg
     ├── src/
     │   ├── app.js
     │   ├── router.js
-    │   ├── core/
-    │   │   ├── database.js
-    │   │   ├── storage.js
-    │   │   └── events.js
-    │   ├── components/
-    │   │   ├── shell.js
-    │   │   └── empty-state.js
-    │   ├── pages/
-    │   │   ├── home.js
-    │   │   ├── library.js
-    │   │   ├── add.js
-    │   │   ├── collections.js
-    │   │   └── insights.js
-    │   ├── utils/
-    │   │   ├── dom.js
-    │   │   └── media.js
+    │   ├── core/ (database.js, storage.js, events.js)
+    │   ├── components/ (shell.js, empty-state.js)
+    │   ├── pages/ (home.js, library.js, add.js, collections.js, insights.js)
+    │   └── utils/ (dom.js, media.js)
     └── styles/
         ├── variables.css
         ├── base.css
         ├── layout.css
         ├── components.css
-        └── pages.css
+        ├── pages.css
+        └── responsive-fixes.css
 
 ## Run locally
 
@@ -81,7 +69,7 @@ The application uses relative asset URLs and derives the service-worker script a
 3. Open the browser menu and choose **Install app** or **Add to Home screen**.
 4. Launch ODYSSEY from the new home-screen icon.
 
-The service worker caches the app shell only. It does not indiscriminately cache external API responses. Offline support covers the application interface; future remote catalogue features will need their own explicit network and cache policies.
+The service worker caches the app shell only. It does not indiscriminately cache external API responses. Offline support covers the application interface; future remote catalogue features will need their own explicit network and cache policies. Increment CACHE_VERSION in service-worker.js whenever the precached application shell changes.
 
 ## Local database foundation
 

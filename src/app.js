@@ -32,8 +32,14 @@ async function registerOfflineShell() {
   try {
     const scriptURL = new URL("../service-worker.js", import.meta.url);
     const scopeURL = new URL("../", import.meta.url);
-    await navigator.serviceWorker.register(scriptURL, { scope: scopeURL.pathname, updateViaCache: "none" });
-    setStatus(pwaStatus, "OFFLINE SHELL · READY", "ready");
+    const registration = await navigator.serviceWorker.register(scriptURL, {
+      scope: scopeURL.pathname,
+      updateViaCache: "none"
+    });
+    setStatus(pwaStatus, registration.active ? "OFFLINE SHELL ACTIVE" : "OFFLINE WORKER REGISTERED", "ready");
+    navigator.serviceWorker.ready.then(() => {
+      setStatus(pwaStatus, "OFFLINE SHELL ACTIVE", "ready");
+    });
   } catch (error) {
     setStatus(pwaStatus, "OFFLINE SETUP UNAVAILABLE", "error");
     window.dispatchEvent(new CustomEvent("odyssey:pwa-error", { detail: { message: error.message } }));
