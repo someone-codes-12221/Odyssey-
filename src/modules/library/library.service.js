@@ -2,6 +2,7 @@ import { validateMediaDraft } from "./library.validation.js";
 import { createMediaItem, createLibraryEntry as buildLibraryEntry, normalizeTitle } from "./library.model.js";
 import {
   listLibraryRecords,
+  queryLibraryRecords,
   getLibraryRecord,
   findMediaItems,
   insertLibraryRecord,
@@ -53,14 +54,7 @@ function sortRecords(records, sort) {
 }
 
 export async function getLibrary(options = {}) {
-  let records = await listLibraryRecords();
-  if (options.kind && options.kind !== "all") records = records.filter(({ mediaItem }) => mediaItem.kind === options.kind);
-  if (options.status && options.status !== "all") records = records.filter(({ entry }) => entry.status === options.status);
-  if (options.query) {
-    const query = normalizeTitle(options.query);
-    if (query) records = records.filter(({ mediaItem }) => mediaItem.normalizedTitle.includes(query));
-  }
-  return sortRecords(records, options.sort || "recent");
+  return sortRecords(await queryLibraryRecords(options), options.sort || "recent");
 }
 
 export async function getLibraryEntry(entryId) {

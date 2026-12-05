@@ -2,6 +2,7 @@ import { getLibrary } from "../modules/library/library.service.js";
 import { onLibraryChanged } from "../modules/library/library.events.js";
 import { renderMediaCard } from "../components/media-card.js";
 import { MEDIA_TYPES, MEDIA_STATUSES } from "../utils/media.js";
+import { escapeHTML } from "../utils/dom.js";
 
 export function renderLibrary() {
   const categories = [{id:"all",label:"All"}, ...MEDIA_TYPES.map(({id,label})=>({id,label:id==="game"?"Games":label}))];
@@ -55,7 +56,7 @@ export function mountLibrary(root) {
       }
       results.innerHTML = '<div class="library-card-grid">' + records.map((record) => renderMediaCard(record)).join("") + '</div>';
     } catch (error) {
-      if (active) results.innerHTML = '<p class="inline-error" role="alert">The library could not be loaded: ' + String(error.message) + '</p>';
+      if (active) results.innerHTML = '<p class="inline-error" role="alert">The library could not be loaded: ' + escapeHTML(error.message || "Unknown error") + '</p>';
     }
   };
 

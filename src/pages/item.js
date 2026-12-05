@@ -1,6 +1,7 @@
 import { getLibraryEntry, changeLibraryStatus, deleteLibraryEntry } from "../modules/library/library.service.js";
 import { renderMediaDetail } from "../components/media-detail.js";
 import { confirmAction } from "../components/confirmation-dialog.js";
+import { escapeHTML } from "../utils/dom.js";
 
 export function renderItemPage() {
   return '<div class="page page-item"><div class="detail-loading"><span class="compass-glyph" aria-hidden="true">✣</span><p>Opening this archive entry…</p></div></div>';
@@ -47,7 +48,7 @@ export function mountItemPage(root, params = {}) {
         }
       });
     } catch (error) {
-      if (active) root.innerHTML = '<div class="detail-error" role="alert">Could not open this entry: ' + String(error.message) + '</div>';
+      if (active) root.innerHTML = '<div class="detail-error" role="alert">Could not open this entry: ' + escapeHTML(error.message || "Unknown error") + '</div>';
     }
   };
   load();

@@ -1,4 +1,5 @@
 import { performTransaction } from "../../core/database.js";
+import { normalizeTitle } from "./library.model.js";
 
 function requestPromise(request) {
   return new Promise((resolve, reject) => {
@@ -17,17 +18,59 @@ function activityRecord(entryId, type, detail = {}) {
   };
 }
 
+function joinRecords(entries, mediaItems) {
+  const byId = new Map(mediaItems.map((item) => [item.id, item]));
+  return entries
+    .map((entry) => ({ entry, mediaItem: byId.get(entry.mediaItemId) }))
+    .filter((record) => record.mediaItem);
+}
+
 export function listLibraryRecords() {
   return performTransaction(["libraryEntries", "mediaItems"], (stores) =>
     Promise.all([
       requestPromise(stores.libraryEntries.getAll()),
       requestPromise(stores.mediaItems.getAll())
-    ]).then(([entries, mediaItems]) => {
-      const byId = new Map(mediaItems.map((item) => [item.id, item]));
-      return entries
-        .map((entry) => ({ entry, mediaItem: byId.get(entry.mediaItemId) }))
-        .filter((record) => record.mediaItem);
-    })
+    ]).then(([entries, mediaItems]) => joinRecords(entries, mediaItems))
+  );
+}
+
+export function queryLibraryRecords(options = {}) {
+  return performTransaction(["libraryEntries", "mediaItems"], (stores) => {
+    const entryRequest = options.status && options.status !== "all"
+      ? stores.libraryEntries.index("by-status").getAll(options.status)
+      : stores.libraryEntries.getAll();
+    const itemRequest = options.kind && options.kind !== "all"
+      ? stores.mediaItems.index("by-kind").getAll(options.kind)
+      : stores.mediaItems.getAll();
+
+    return Promise.all([requestPromise(entryRequest), requestPromise(itemRequest)]).then(([entries, mediaItems]) => {
+      const query = normalizeTitle(options.query || "");
+      const matchingItems = query
+        ? mediaItems.filter((item) => String(item.normalizedTitle || "").includes(query))
+        : mediaItems;
+      return joinRecords(entries, matchingItems);
+    });
+  });
+}
+
+export function findEntriesByStatus(status) {
+  return performTransaction("libraryEntries", (stores) =>
+    requestPromise(stores.libraryEntries.index("by-status").getAll(status))
+  );
+}
+
+export function findMediaItemsByKind(kind) {
+  return performTransaction("mediaItems", (stores) =>
+    requestPromise(stores.mediaItems.index("by-kind").getAll(kind))
+  );
+}
+
+export async function searchMediaItemsByTitle(query) {
+  const normalized = normalizeTitle(query);
+  if (!normalized) return [];
+  return performTransaction("mediaItems", (stores) =>
+    requestPromise(stores.mediaItems.index("by-normalized-title").getAll())
+      .then((items) => items.filter((item) => String(item.normalizedTitle || "").includes(normalized)))
   );
 }
 

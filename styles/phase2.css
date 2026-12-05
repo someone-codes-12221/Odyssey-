@@ -253,7 +253,7 @@
 .detail-progress > span,
 .detail-rating > span { color: var(--muted); font-size: 8px; font-weight: 800; letter-spacing: 0.14em; }
 .detail-status-line select {
-  min-height: 42px;
+  min-height: 44px;
   padding: 0 10px;
   border: 1px solid var(--line-strong);
   background: var(--control-surface);
@@ -346,6 +346,11 @@
 .settings-save-status { min-height: 18px; margin: 10px 0 0; color: var(--olive); font-size: 10px; }
 .settings-about { grid-template-columns: 1fr; }
 .settings-back { padding-top: 22px; }
+.clear-search {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+}
 @media (max-width: 760px) {
   .settings-shortcut { padding: 0 3px; font-size: 8px; }
   .settings-shortcut span { display: none; }
