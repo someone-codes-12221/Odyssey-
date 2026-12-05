@@ -21,7 +21,7 @@ function updateThemeColor() {
   const meta = document.querySelector('meta[name="theme-color"]');
   if (!meta) return;
   const dark = document.documentElement.dataset.theme === "dark" ||
-    (document.documentElement.dataset.theme === "system" && window.matchMedia?.("(prefers-color-scheme: dark)").matches);
+    (document.documentElement.dataset.theme === "system" && window.matchMedia?.("(prefers-color-scheme: dark)")?.matches);
   meta.setAttribute("content", dark ? "#181a17" : "#eae5d9");
 }
 
