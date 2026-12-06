@@ -59,6 +59,18 @@ export function mountAdd(root, params = {}) {
       submit.disabled = true;
       submit.textContent = "Checking entry…";
       const draft = readMediaForm(form);
+      if (record && record.entry.status !== "COMPLETED" && draft.status === "COMPLETED") {
+        const accepted = await confirmAction({
+          title: "Mark this work completed?",
+          message: "This will add a completion event to the entry's history.",
+          confirmLabel: "Mark completed"
+        });
+        if (!accepted) {
+          submit.disabled = false;
+          submit.innerHTML = "Save changes <span aria-hidden=\"true\">↗</span>";
+          return;
+        }
+      }
       // Keep catalogue-only fields (provider payload, seasons, ISBNs, etc.) when editing progress or notes.
       if (record?.mediaItem.categoryMetadata) {
         draft.categoryMetadata = { ...record.mediaItem.categoryMetadata, ...draft.categoryMetadata };
