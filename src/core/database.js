@@ -1,5 +1,5 @@
 const DATABASE_NAME = "odyssey-db";
-const DATABASE_VERSION = 3;
+const DATABASE_VERSION = 4;
 
 export const STORE_NAMES = Object.freeze(["mediaItems", "libraryEntries", "collections", "activityLogs", "syncQueue", "settings", "catalogCache"]);
 let databasePromise = null;
@@ -28,6 +28,32 @@ function createIndex(store, name, keyPath, options = {}) {
 }
 
 // Version 3 adds only the catalogue cache. Existing Phase 1 and Phase 2 stores are retained.
+function migrateLibraryEntryDefaults(store) {
+  const defaults = {
+    firstImpressions: "", finalThoughts: "", personalReview: "",
+    favouriteMoment: "", favouriteCharacter: "", mainTakeaway: "",
+    rewatchThoughts: "", thoughtsDuringSeries: "", favouriteEpisode: "",
+    thoughtsOnEnding: "", favouriteChapter: "", gameplayExperience: "",
+    privateNotes: "", highlights: []
+  };
+  const request = store.openCursor();
+  request.onsuccess = () => {
+    const cursor = request.result;
+    if (!cursor) return;
+    const entry = cursor.value;
+    const prior = entry.journal && typeof entry.journal === "object" ? entry.journal : {};
+    const journal = { ...defaults, ...prior };
+    journal.highlights = Array.isArray(prior.highlights) ? prior.highlights : [];
+    cursor.update({
+      ...entry,
+      isFavorite: entry.isFavorite === true,
+      journal
+    });
+    cursor.continue();
+  };
+}
+
+// Version 4 adds journal/favourite defaults and indexes without replacing any records.
 function upgradeDatabase(database, transaction) {
   let store;
   store = ensureStore(database, transaction, "mediaItems", "id");
@@ -41,6 +67,8 @@ function upgradeDatabase(database, transaction) {
   createIndex(store, "by-added-at", "addedAt");
   createIndex(store, "by-updated-at", "updatedAt");
   createIndex(store, "by-completed-at", "completedAt");
+  createIndex(store, "by-favorite", "isFavorite");
+  migrateLibraryEntryDefaults(store);
 
   store = ensureStore(database, transaction, "collections", "id");
   createIndex(store, "by-updated-at", "updatedAt");
@@ -49,6 +77,7 @@ function upgradeDatabase(database, transaction) {
   createIndex(store, "by-occurred-at", "occurredAt");
   createIndex(store, "by-type", "type");
   createIndex(store, "by-entry-id", "entryId");
+  createIndex(store, "by-entry-occurred-at", ["entryId", "occurredAt"]);
 
   store = ensureStore(database, transaction, "syncQueue", "id");
   createIndex(store, "by-status", "status");
