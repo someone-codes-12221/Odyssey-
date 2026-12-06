@@ -56,19 +56,19 @@ Visit the HTTPS Pages site in a Chromium-based browser, allow the first load to 
 
 ## Database schema
 
-Database version is 3. The Phase 3 upgrade is additive: it retains the six existing stores and adds a separate `catalogCache` store. It does not clear or recreate the existing media records, library entries, notes, ratings, status history or theme settings.
+Database version is 4. Upgrades are additive: Phase 3 added `catalogCache`; Phase 4 extends existing `libraryEntries` with optional `journal` and `isFavorite` properties and adds a `by-favorite` index. Experience sessions and progress/journal events reuse `activityLogs`. The migration does not clear or recreate any store and preserves existing records, notes, ratings, provider metadata, progress, status history, completion history, settings and activity logs.
 
 | Store | Key path | Role |
 | --- | --- | --- |
 | mediaItems | id | Shared media metadata and provider identity |
 | libraryEntries | id | Personal status, progress, rating, notes and completion history |
 | collections | id | Reserved for a later collections phase |
-| activityLogs | id | Local archive activity history |
+| activityLogs | id | Local archive activity history, progress events and experience sessions |
 | syncQueue | id | Reserved for a future sync phase |
 | settings | key | Local app preferences and search history |
 | catalogCache | key | Expiring external search and detail responses |
 
-A media record contains common fields (title, kind, coverUrl, description, year, genres, creator, external provider identity, categoryMetadata, addedAt, updatedAt). A separate library entry contains user-specific status, category-specific progress, notes, rating, completedAt, completionHistory and statusHistory.
+A media record contains common fields (title, kind, coverUrl, description, year, genres, creator, external provider identity, categoryMetadata, addedAt, updatedAt). A separate library entry contains user-specific status, category-specific progress, notes, rating, completedAt, completionHistory, statusHistory, journal fields and `isFavorite`. Experience session log records include their own ID, category, session type, progress before/after/change, optional duration and note, and an explicit timestamp.
 
 Catalogue responses are not saved into the personal library until the user chooses **Add to my library**. The existing library remains the source of truth for saved experiences.
 
@@ -82,7 +82,7 @@ Catalogue responses are not saved into the personal library until the user choos
 - Dashboard data from the local archive.
 - Light, Dark and System Default themes.
 
-## Phase 3 — Search & Discovery
+## Phase 4 — The Experience Journal\n\n- Optional category-aware journal prompts, personal review, highlights, favourite creator and private notes on each library entry.\n- Persistent favourites, favourite-only library filtering and favourite-first sorting.\n- Quick category-specific progress updates with known-total validation and explicit completion confirmation.\n- Manually logged experience sessions with optional duration, note and user-selected date/time.\n- A per-entry timeline built from actual stored creation, status, completion, progress, journal, favourite and session events.\n- No generated history, auto-completion from guessed totals, cloud sync or additional navigation tab.\n\n## Phase 3 — Search & Discovery
 
 ### Providers
 
