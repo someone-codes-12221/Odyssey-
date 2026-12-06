@@ -44,6 +44,9 @@ export function renderMediaDetail(record, logs = []) {
     ? '<a class="media-card-source detail-source-link" href="' + escapeHTML(source.sourceUrl) + '" target="_blank" rel="noopener noreferrer">SOURCE · ' + escapeHTML(source.sourceLabel || source.provider || "CATALOGUE") + ' ↗</a>'
     : "";
   const genres = (item.genres || []).map((genre) => '<span class="personal-tag">' + escapeHTML(genre) + '</span>').join("");
+  const highlights = (entry.journal?.highlights || []).map((highlight) =>
+    '<span class="personal-tag personal-highlight">' + escapeHTML(highlight) + '</span>'
+  ).join("");
   return '<div class="detail-page">' +
     '<div class="detail-backline"><a class="text-link" href="#/library"><span aria-hidden="true">←</span> Back to library</a><span>YOUR EXPERIENCE RECORD</span></div>' +
     '<section class="experience-section work-section">' +
@@ -81,7 +84,7 @@ export function renderMediaDetail(record, logs = []) {
     '<section class="experience-section personal-section">' +
       '<div class="experience-section-heading"><p class="eyebrow">E · PERSONAL DETAILS</p><h2>Filed away<span class="accent-period">.</span></h2></div>' +
       '<div class="personal-details-grid"><div><p class="eyebrow">FAVOURITES</p>' + renderFavouriteControl(entry) + '</div>' +
-      '<div><p class="eyebrow">TAGS & GENRES</p><div class="personal-tags">' + (genres || '<span class="detail-muted">No tags saved.</span>') + '</div></div>' +
+      '<div><p class="eyebrow">TAGS & HIGHLIGHTS</p><div class="personal-tags">' + (genres + highlights || '<span class="detail-muted">No tags or highlights saved.</span>') + '</div></div>' +
       '<div class="personal-notes-block"><p class="eyebrow">EXISTING PERSONAL NOTES</p><p class="detail-notes">' + escapeHTML(entry.notes || "No personal notes yet.") + '</p></div></div>' +
       '<div class="detail-actions"><a class="button button-dark" href="#/add?edit=' + encodeURIComponent(entry.id) + '">Edit entry <span aria-hidden="true">↗</span></a>' +
       '<button class="button button-danger-outline" type="button" id="delete-entry">Delete entry <span aria-hidden="true">×</span></button></div>' +
