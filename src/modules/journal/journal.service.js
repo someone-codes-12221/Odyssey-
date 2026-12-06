@@ -6,7 +6,7 @@ import { validateJournalDraft } from "./journal.validation.js";
 export async function saveJournal(entryId, draft) {
   const record = await getLibraryRecord(entryId);
   if (!record) throw new Error("This archive entry could not be found.");
-  const checked = validateJournalDraft(draft);
+  const checked = validateJournalDraft({ ...(record.entry.journal || {}), ...draft });
   if (!checked.valid) throw new Error(checked.errors.join(" "));
   const journal = checked.data;
   const entry = { ...record.entry, journal, updatedAt: new Date().toISOString() };
