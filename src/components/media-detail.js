@@ -40,8 +40,8 @@ export function renderMediaDetail(record, logs = []) {
     : '<span aria-hidden="true">' + escapeHTML(type.symbol) + '</span>';
   const rating = entry.rating === null || entry.rating === undefined ? "Not rated" : entry.rating + " / 10";
   const source = item.categoryMetadata?.catalogue;
-  const attribution = source?.provider === "rawg" && source.sourceUrl
-    ? '<a class="media-card-source detail-source-link" href="' + escapeHTML(source.sourceUrl) + '" target="_blank" rel="noopener noreferrer">SOURCE · RAWG ↗</a>'
+  const attribution = source?.sourceUrl
+    ? '<a class="media-card-source detail-source-link" href="' + escapeHTML(source.sourceUrl) + '" target="_blank" rel="noopener noreferrer">SOURCE · ' + escapeHTML(source.sourceLabel || source.provider || "CATALOGUE") + ' ↗</a>'
     : "";
   const genres = (item.genres || []).map((genre) => '<span class="personal-tag">' + escapeHTML(genre) + '</span>').join("");
   return '<div class="detail-page">' +
