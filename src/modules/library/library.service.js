@@ -99,7 +99,21 @@ export async function updateLibraryEntry(entryId, draft, options = {}) {
   if (duplicates.length && !options.allowDuplicate) throw new DuplicateMediaError(duplicates);
   const mediaItem = createMediaItem(checked.data, existing.mediaItem);
   const entry = buildLibraryEntry(mediaItem, checked.data, existing.entry);
-  await updateLibraryRecord(mediaItem, entry, existing.entry.status !== entry.status ? "status-changed" : "updated");
+  const beforeProgress = existing.entry.progress || {};
+  const afterProgress = entry.progress || {};
+  const progressChange = {};
+  new Set([...Object.keys(beforeProgress), ...Object.keys(afterProgress)]).forEach((key) => {
+    if (beforeProgress[key] !== afterProgress[key]) progressChange[key] = {
+      from: beforeProgress[key] ?? null, to: afterProgress[key] ?? null
+    };
+  });
+  const activityType = Object.keys(progressChange).length ? "progress-updated" :
+    (existing.entry.status !== entry.status ? "status-changed" : "updated");
+  const activityDetail = Object.keys(progressChange).length ? {
+    category: mediaItem.kind, previousProgress: beforeProgress,
+    newProgress: afterProgress, progressChange
+  } : {};
+  await updateLibraryRecord(mediaItem, entry, activityType, activityDetail);
   emitLibraryChanged({ type: "updated", entryId });
   return { entry, mediaItem };
 }
