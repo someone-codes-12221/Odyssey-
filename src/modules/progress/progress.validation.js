@@ -36,13 +36,15 @@ export function validateProgressPatch(kind, current = {}, patch = {}, metadata =
       errors.push(key + " must be a valid number.");
       continue;
     }
-    if (rule.integer && !Number.isInteger(value)) errors.push(key + " must be a whole number.");
-    if (value < rule.min) errors.push(key + " cannot be less than " + rule.min + ".");
-    if (rule.max !== undefined && value > rule.max) errors.push(key + " cannot be greater than " + rule.max + ".");
+    const fieldErrors = [];
+    if (rule.integer && !Number.isInteger(value)) fieldErrors.push(key + " must be a whole number.");
+    if (value < rule.min) fieldErrors.push(key + " cannot be less than " + rule.min + ".");
+    if (rule.max !== undefined && value > rule.max) fieldErrors.push(key + " cannot be greater than " + rule.max + ".");
     if (rule.maxKey && Number.isFinite(Number(metadata[rule.maxKey])) && value > Number(metadata[rule.maxKey])) {
-      errors.push(key + " cannot exceed the known total of " + metadata[rule.maxKey] + ".");
+      fieldErrors.push(key + " cannot exceed the known total of " + metadata[rule.maxKey] + ".");
     }
-    if (!errors.length) next[key] = value;
+    errors.push(...fieldErrors);
+    if (!fieldErrors.length) next[key] = value;
   }
   return { valid: errors.length === 0, errors, data: next };
 }
