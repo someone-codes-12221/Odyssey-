@@ -6,7 +6,7 @@ function progressField(name, label, value, options = {}) {
   const min = options.min !== undefined ? options.min : 0;
   const step = options.step || "1";
   return '<label class="quick-progress-field"><span>' + escapeHTML(label) + '</span><input type="number" name="' + name +
-    '" inputmode="decimal" min="0"' + max + ' step="' + step + '" value="' +
+    '" inputmode="decimal" min="' + escapeHTML(min) + '"' + max + ' step="' + step + '" value="' +
     (value === undefined || value === null ? "" : escapeHTML(value)) + '"></label>';
 }
 
