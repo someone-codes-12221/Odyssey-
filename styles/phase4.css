@@ -79,6 +79,7 @@
 .personal-details-grid > div { min-width: 0; }
 .personal-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .personal-tag { padding: 5px 9px; border: 1px solid var(--line); color: var(--muted); font-size: 9px; }
+.personal-highlight { border-color: var(--orange-dark); color: var(--ink); }
 .personal-notes-block { grid-column: 1 / -1; padding-top: 15px; border-top: 1px solid var(--line); }
 .personal-notes-block .detail-notes { white-space: pre-wrap; }
 .favourite-control { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 44px; padding: 0 13px; border: 1px solid var(--line-strong); background: transparent; color: var(--muted); font-size: 9px; font-weight: 800; letter-spacing: 0.1em; cursor: pointer; }
