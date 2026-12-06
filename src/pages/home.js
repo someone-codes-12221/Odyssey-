@@ -55,10 +55,10 @@ export function mountHome(root) {
         ? data.recentlyAdded.map((record) => renderMediaCard(record, { compact: true, showFavouriteToggle: false })).join("")
         : '<p class="home-empty-note">Your first entry will find its place here.</p>';
       progress.innerHTML = data.inProgress.length
-        ? data.inProgress.slice(0, 4).map((record) => renderMediaCard(record, { compact: true })).join("")
+        ? data.inProgress.slice(0, 4).map((record) => renderMediaCard(record, { compact: true, showFavouriteToggle: false })).join("")
         : '<p class="home-empty-note">Nothing in progress right now.</p>';
       completed.innerHTML = data.completed.length
-        ? data.completed.slice(0, 4).map((record) => renderMediaCard(record, { compact: true })).join("")
+        ? data.completed.slice(0, 4).map((record) => renderMediaCard(record, { compact: true, showFavouriteToggle: false })).join("")
         : '<p class="home-empty-note">Your completed experiences will appear here.</p>';
     } catch (error) {
       if (active) root.querySelector("#home-total").textContent = "—";
