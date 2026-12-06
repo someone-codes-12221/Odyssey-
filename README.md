@@ -82,7 +82,7 @@ Catalogue responses are not saved into the personal library until the user choos
 - Dashboard data from the local archive.
 - Light, Dark and System Default themes.
 
-## Phase 4 — The Experience Journal\n\n- Optional category-aware journal prompts, personal review, highlights, favourite creator and private notes on each library entry.\n- Persistent favourites, favourite-only library filtering and favourite-first sorting.\n- Quick category-specific progress updates with known-total validation and explicit completion confirmation.\n- Manually logged experience sessions with optional duration, note and user-selected date/time.\n- A per-entry timeline built from actual stored creation, status, completion, progress, journal, favourite and session events.\n- No generated history, auto-completion from guessed totals, cloud sync or additional navigation tab.\n\n## Phase 3 — Search & Discovery
+## Phase 3 — Search & Discovery
 
 ### Providers
 
@@ -144,3 +144,5 @@ Settings offers Light Mode, Dark Mode and System Default. The selected value rem
 ## Data and privacy
 
 Your personal media records, library entries, notes, ratings, progress, history and theme preference remain in this browser's IndexedDB. Catalogue responses and search history are cached locally. Catalogue searches send the search text to the selected external provider (or the Supabase proxy); they do not send your personal library, notes, ratings or progress. Clearing site data in the browser can remove this local archive.
+
+## Phase 4 — The Experience Journal\n\n- Optional category-aware journal prompts, personal review, highlights, favourite creator and private notes on each library entry.\n- Persistent favourites, favourite-only library filtering and favourite-first sorting.\n- Quick category-specific progress updates with known-total validation and explicit completion confirmation.\n- Manually logged experience sessions with optional duration, note and user-selected date/time.\n- A per-entry timeline built from actual stored creation, status, completion, progress, journal, favourite and session events.\n- No generated history, auto-completion from guessed totals, cloud sync or additional navigation tab.\n\n
