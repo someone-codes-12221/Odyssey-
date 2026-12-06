@@ -8,13 +8,13 @@ function requestPromise(request) {
   });
 }
 
-function activityRecord(entryId, type, detail = {}) {
+function activityRecord(entryId, type, detail = {}, occurredAt = new Date().toISOString(), id = null) {
   return {
-    id: globalThis.crypto?.randomUUID?.() || "act-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8),
+    id: id || globalThis.crypto?.randomUUID?.() || "act-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8),
     entryId,
     type,
     detail,
-    occurredAt: new Date().toISOString()
+    occurredAt
   };
 }
 
@@ -102,15 +102,32 @@ export function insertLibraryRecord(mediaItem, entry) {
   }, "readwrite");
 }
 
-export function updateLibraryRecord(mediaItem, entry, activityType = "updated") {
+export function updateLibraryRecord(mediaItem, entry, activityType = "updated", activityDetail = {}) {
   return performTransaction(["mediaItems", "libraryEntries", "activityLogs"], (stores) => {
-    const log = activityRecord(entry.id, activityType, { title: mediaItem.title, status: entry.status });
+    const log = activityRecord(entry.id, activityType, { title: mediaItem.title, status: entry.status, ...activityDetail });
     return Promise.all([
       requestPromise(stores.mediaItems.put(mediaItem)),
       requestPromise(stores.libraryEntries.put(entry)),
       requestPromise(stores.activityLogs.add(log))
     ]);
   }, "readwrite");
+}
+
+export function saveEntryActivity(entry, type, detail = {}, occurredAt = new Date().toISOString(), activityId = null) {
+  return performTransaction(["libraryEntries", "activityLogs"], (stores) => {
+    const log = activityRecord(entry.id, type, detail, occurredAt, activityId);
+    return Promise.all([
+      requestPromise(stores.libraryEntries.put(entry)),
+      requestPromise(stores.activityLogs.add(log))
+    ]);
+  }, "readwrite");
+}
+
+export function getActivityLogsForEntry(entryId) {
+  return performTransaction("activityLogs", (stores) =>
+    requestPromise(stores.activityLogs.index("by-entry-id").getAll(entryId))
+      .then((logs) => logs.sort((a, b) => String(a.occurredAt).localeCompare(String(b.occurredAt))))
+  );
 }
 
 export function removeLibraryRecord(record) {
