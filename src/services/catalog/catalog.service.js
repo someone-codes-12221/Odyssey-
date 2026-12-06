@@ -18,7 +18,10 @@ const DETAILS = {
     movie: (id, signal) => getTmdbDetail("movie", id, signal),
     tv: (id, signal) => getTmdbDetail("tv", id, signal)
   },
-  anilist: { anime: getAniListDetail, manga: getAniListDetail },
+  anilist: {
+    anime: (id, signal) => getAniListDetail("anime", id, signal),
+    manga: (id, signal) => getAniListDetail("manga", id, signal)
+  },
   googlebooks: { book: getGoogleBookDetail },
   rawg: { game: getRawgDetail }
 };
