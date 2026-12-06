@@ -15,6 +15,22 @@ export function normalizeTitle(value) {
     .replace(/\s+/g, " ");
 }
 
+export function normalizeEntryJournal(source = {}) {
+  const defaults = {
+    firstImpressions: "", finalThoughts: "", personalReview: "",
+    favouriteMoment: "", favouriteCharacter: "", mainTakeaway: "",
+    rewatchThoughts: "", thoughtsDuringSeries: "", favouriteEpisode: "",
+    thoughtsOnEnding: "", favouriteChapter: "", gameplayExperience: "",
+    privateNotes: "", highlights: []
+  };
+  const journal = source && typeof source === "object" ? source : {};
+  return {
+    ...defaults,
+    ...journal,
+    highlights: Array.isArray(journal.highlights) ? journal.highlights : []
+  };
+}
+
 export function createMediaItem(draft, existing = null) {
   const now = new Date().toISOString();
   return {
@@ -59,7 +75,9 @@ export function createLibraryEntry(mediaItem, draft, existing = null) {
     updatedAt: now,
     completedAt,
     completionHistory,
-    statusHistory
+    statusHistory,
+    journal: normalizeEntryJournal(existing?.journal || draft.journal),
+    isFavorite: existing ? existing.isFavorite === true : draft.isFavorite === true
   };
 }
 
