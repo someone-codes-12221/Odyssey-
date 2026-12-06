@@ -13,6 +13,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   outline: 2px solid var(--orange-dark); outline-offset: 4px;
 }
 ::selection { color: var(--paper-light); background: var(--ink); }
+
+/* The router focuses this main region after navigation; avoid a browser-drawn page-sized ring. */
+#page-content:focus { outline: none; }
 img, svg { display: block; max-width: 100%; }
 .visually-hidden {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
