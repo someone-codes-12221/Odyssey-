@@ -18,7 +18,7 @@ export function normalizeTitle(value) {
 export function normalizeEntryJournal(source = {}) {
   const defaults = {
     firstImpressions: "", finalThoughts: "", personalReview: "",
-    favouriteMoment: "", favouriteCharacter: "", mainTakeaway: "",
+    favouriteMoment: "", favouriteCharacter: "", favouriteCreator: "", mainTakeaway: "",
     rewatchThoughts: "", thoughtsDuringSeries: "", favouriteEpisode: "",
     thoughtsOnEnding: "", favouriteChapter: "", gameplayExperience: "",
     privateNotes: "", highlights: []
