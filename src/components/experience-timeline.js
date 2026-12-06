@@ -38,6 +38,10 @@ function eventFromLog(log) {
     body: (detail.fields || []).map((field) => field.replace(/([A-Z])/g, " $1").toLowerCase()).join(", "),
     detail
   };
+  if (log.type === "updated") return {
+    occurredAt: log.occurredAt, title: "Archive entry updated",
+    body: "Saved changes to this entry", detail
+  };
   if (log.type === "favorite-changed") return {
     occurredAt: log.occurredAt,
     title: detail.isFavorite ? "Added to favourites" : "Removed from favourites",
