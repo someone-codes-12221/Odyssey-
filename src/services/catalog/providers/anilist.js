@@ -3,7 +3,7 @@ import { CatalogRequestError } from "../config.js";
 
 const ENDPOINT = "https://graphql.anilist.co";
 const FIELDS = `
-  id type
+  id type isAdult
   title { romaji english native userPreferred }
   description(asHtml: false)
   coverImage { large extraLarge }
@@ -43,7 +43,7 @@ export async function searchAniList(kind, search, page = 1, signal) {
   const query = `query ($search: String, $type: MediaType, $page: Int, $perPage: Int) {
     Page(page: $page, perPage: $perPage) {
       pageInfo { currentPage hasNextPage total }
-      media(search: $search, type: $type, sort: SEARCH_MATCH) { ${FIELDS} }
+      media(search: $search, type: $type, isAdult: false, sort: SEARCH_MATCH) { ${FIELDS} }
     }
   }`;
   const data = await request(query, { search, type: mediaType, page, perPage: 20 }, signal);
@@ -55,5 +55,6 @@ export async function getAniListDetail(kind, id, signal) {
   const query = `query ($id: Int) { Media(id: $id) { ${FIELDS} } }`;
   const data = await request(query, { id: Number(id) }, signal);
   if (!data.Media) throw new CatalogRequestError("This AniList entry could not be found.", 404);
+  if (data.Media.isAdult) throw new CatalogRequestError("This entry is marked for adult audiences and is hidden in ODYSSEY.", 403);
   return normalizeAniList(data.Media, kind, true);
 }
