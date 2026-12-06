@@ -27,11 +27,11 @@ function createIndex(store, name, keyPath, options = {}) {
   if (!store.indexNames.contains(name)) store.createIndex(name, keyPath, options);
 }
 
-// Version 3 adds only the catalogue cache. Existing Phase 1 and Phase 2 stores are retained.
+// Existing stores and records are extended additively; no store is cleared or recreated.
 function migrateLibraryEntryDefaults(store) {
   const defaults = {
     firstImpressions: "", finalThoughts: "", personalReview: "",
-    favouriteMoment: "", favouriteCharacter: "", mainTakeaway: "",
+    favouriteMoment: "", favouriteCharacter: "", favouriteCreator: "", mainTakeaway: "",
     rewatchThoughts: "", thoughtsDuringSeries: "", favouriteEpisode: "",
     thoughtsOnEnding: "", favouriteChapter: "", gameplayExperience: "",
     privateNotes: "", highlights: []
