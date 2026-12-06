@@ -1,5 +1,6 @@
 import { escapeHTML } from "../utils/dom.js";
 import { getMediaType, getMediaStatus } from "../utils/media.js";
+import { renderFavouriteControl } from "./favourite-control.js";
 
 export function renderMediaCard(record, options = {}) {
   const item = record.mediaItem;
@@ -20,6 +21,6 @@ export function renderMediaCard(record, options = {}) {
       '<span class="media-card-art">' + cover + '</span>' +
       '<span class="media-card-info"><span class="media-card-meta">' + escapeHTML(type.label) + ' <i>·</i> ' + escapeHTML(status.label) + '</span>' +
       '<strong class="media-card-title">' + escapeHTML(item.title) + '</strong><span class="media-card-foot">' + (item.year ? escapeHTML(item.year) : "ADDED " + escapeHTML(new Date(entry.addedAt).toLocaleDateString())) + rating + '</span></span>' +
-    '</a>' + attribution +
+    '</a>' + renderFavouriteControl(entry, { compact: true }) + attribution +
   '</div>';
 }
