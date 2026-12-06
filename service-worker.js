@@ -1,16 +1,18 @@
 const CACHE_PREFIX = "odyssey-shell-";
-const CACHE_VERSION = "v5";
+const CACHE_VERSION = "v6";
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
 const APP_SHELL = [
   "./index.html", "./manifest.webmanifest",
   "./styles/variables.css", "./styles/base.css", "./styles/layout.css",
   "./styles/components.css", "./styles/pages.css", "./styles/responsive-fixes.css",
-  "./styles/theme.css", "./styles/phase2.css", "./styles/catalog.css",
+  "./styles/theme.css", "./styles/phase2.css", "./styles/catalog.css", "./styles/phase4.css",
   "./src/app.js", "./src/router.js",
   "./src/core/database.js", "./src/core/storage.js", "./src/core/events.js", "./src/core/theme.js",
   "./src/components/shell.js", "./src/components/empty-state.js",
   "./src/components/media-card.js", "./src/components/media-form.js",
+  "./src/components/favourite-control.js", "./src/components/journal-editor.js",
+  "./src/components/progress-updater.js", "./src/components/experience-timeline.js",
   "./src/components/media-detail.js", "./src/components/confirmation-dialog.js",
   "./src/components/search-bar.js", "./src/components/search-result.js", "./src/components/search-results.js",
   "./src/components/catalogue-detail.js",
@@ -19,6 +21,8 @@ const APP_SHELL = [
   "./src/modules/library/library.model.js", "./src/modules/library/library.validation.js",
   "./src/modules/library/library.repository.js", "./src/modules/library/library.service.js",
   "./src/modules/library/library.events.js",
+  "./src/modules/journal/journal.model.js", "./src/modules/journal/journal.validation.js", "./src/modules/journal/journal.service.js",
+  "./src/modules/progress/progress.validation.js", "./src/modules/progress/progress.service.js",
   "./src/modules/discovery/discovery.controller.js", "./src/modules/discovery/discovery.state.js",
   "./src/services/catalog/config.js", "./src/services/catalog/catalog.cache.js",
   "./src/services/catalog/catalog.normalizer.js", "./src/services/catalog/catalog.service.js",
