@@ -32,9 +32,11 @@ export function listLibraryRecords() {
 
 export function queryLibraryRecords(options = {}) {
   return performTransaction(["libraryEntries", "mediaItems"], (stores) => {
-    const entryRequest = options.status && options.status !== "all"
-      ? stores.libraryEntries.index("by-status").getAll(options.status)
-      : stores.libraryEntries.getAll();
+    const entryRequest = options.favoritesOnly
+      ? stores.libraryEntries.index("by-favorite").getAll(true)
+      : options.status && options.status !== "all"
+        ? stores.libraryEntries.index("by-status").getAll(options.status)
+        : stores.libraryEntries.getAll();
     const itemRequest = options.kind && options.kind !== "all"
       ? stores.mediaItems.index("by-kind").getAll(options.kind)
       : stores.mediaItems.getAll();
