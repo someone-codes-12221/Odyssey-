@@ -3,7 +3,8 @@ import { createMediaItem, createLibraryEntry as buildLibraryEntry, normalizeTitl
 import {
   listLibraryRecords, queryLibraryRecords, getLibraryRecord,
   getLibraryRecordForMediaItem as findLibraryRecordForMediaItem,
-  findMediaItems, insertLibraryRecord, updateLibraryRecord, removeLibraryRecord
+  findMediaItems, insertLibraryRecord, updateLibraryRecord, removeLibraryRecord,
+  saveEntryActivity, getActivityLogsForEntry
 } from "./library.repository.js";
 import { emitLibraryChanged } from "./library.events.js";
 import { MEDIA_STATUSES } from "../../utils/media.js";
@@ -47,7 +48,8 @@ export async function findPotentialDuplicates(draft, excludeMediaItemId = null) 
 
 function sortRecords(records, sort) {
   const sorted = [...records];
-  if (sort === "title") sorted.sort((a, b) => a.mediaItem.title.localeCompare(b.mediaItem.title));
+  if (sort === "favorites") sorted.sort((a, b) => Number(b.entry.isFavorite === true) - Number(a.entry.isFavorite === true) || b.entry.addedAt.localeCompare(a.entry.addedAt));
+  else if (sort === "title") sorted.sort((a, b) => a.mediaItem.title.localeCompare(b.mediaItem.title));
   else if (sort === "rating") sorted.sort((a, b) => (b.entry.rating ?? -1) - (a.entry.rating ?? -1));
   else if (sort === "updated") sorted.sort((a, b) => b.entry.updatedAt.localeCompare(a.entry.updatedAt));
   else sorted.sort((a, b) => b.entry.addedAt.localeCompare(a.entry.addedAt));
@@ -55,10 +57,26 @@ function sortRecords(records, sort) {
 }
 
 export async function getLibrary(options = {}) {
-  return sortRecords(await queryLibraryRecords(options), options.sort || "recent");
+  let records = await queryLibraryRecords(options);
+  if (options.favoritesOnly) records = records.filter(({ entry }) => entry.isFavorite === true);
+  return sortRecords(records, options.sort || "recent");
 }
 export async function getLibraryEntry(entryId) { return getLibraryRecord(entryId); }
 export async function getLibraryRecordForMediaItem(mediaItemId) { return findLibraryRecordForMediaItem(mediaItemId); }
+export async function getEntryActivityLogs(entryId) { return getActivityLogsForEntry(entryId); }
+
+export async function setLibraryFavorite(entryId, isFavorite) {
+  const existing = await getLibraryRecord(entryId);
+  if (!existing) throw new Error("This archive entry could not be found.");
+  const favorite = Boolean(isFavorite);
+  if (existing.entry.isFavorite === favorite) return existing;
+  const entry = { ...existing.entry, isFavorite: favorite, updatedAt: new Date().toISOString() };
+  await saveEntryActivity(entry, "favorite-changed", {
+    title: existing.mediaItem.title, isFavorite: favorite
+  });
+  emitLibraryChanged({ type: "favorite-changed", entryId, isFavorite: favorite });
+  return { ...existing, entry };
+}
 
 export async function createLibraryEntry(draft, options = {}) {
   const checked = validateMediaDraft(draft);
