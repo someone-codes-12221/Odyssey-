@@ -7,8 +7,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#eae5d9",
-  "theme_color": "#eae5d9",
+  "background_color": "#181a17",
+  "theme_color": "#181a17",
   "icons": [
     {"src": "./assets/icons/odyssey-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
     {"src": "./assets/icons/odyssey-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable"}
