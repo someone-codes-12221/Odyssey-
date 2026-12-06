@@ -11,9 +11,15 @@ export function renderMediaCard(record, options = {}) {
     : '<span class="media-card-cover-placeholder" aria-hidden="true">' + escapeHTML(type.symbol) + '</span>';
   const rating = entry.rating === null || entry.rating === undefined ? "" : '<span class="media-card-rating">✳ ' + escapeHTML(entry.rating) + '/10</span>';
   const compact = options.compact ? " media-card-compact" : "";
-  return '<a class="media-card' + compact + '" href="#/item/' + encodeURIComponent(entry.id) + '">' +
-    '<span class="media-card-art">' + cover + '</span>' +
-    '<span class="media-card-info"><span class="media-card-meta">' + escapeHTML(type.label) + ' <i>·</i> ' + escapeHTML(status.label) + '</span>' +
-    '<strong class="media-card-title">' + escapeHTML(item.title) + '</strong><span class="media-card-foot">' + (item.year ? escapeHTML(item.year) : "ADDED " + escapeHTML(new Date(entry.addedAt).toLocaleDateString())) + rating + '</span></span>' +
-  '</a>';
+  const source = item.categoryMetadata?.catalogue;
+  const attribution = source?.provider === "rawg" && source.sourceUrl
+    ? '<a class="media-card-source" href="' + escapeHTML(source.sourceUrl) + '" target="_blank" rel="noopener noreferrer">SOURCE · RAWG ↗</a>'
+    : "";
+  return '<div class="media-card-wrap">' +
+    '<a class="media-card' + compact + '" href="#/item/' + encodeURIComponent(entry.id) + '">' +
+      '<span class="media-card-art">' + cover + '</span>' +
+      '<span class="media-card-info"><span class="media-card-meta">' + escapeHTML(type.label) + ' <i>·</i> ' + escapeHTML(status.label) + '</span>' +
+      '<strong class="media-card-title">' + escapeHTML(item.title) + '</strong><span class="media-card-foot">' + (item.year ? escapeHTML(item.year) : "ADDED " + escapeHTML(new Date(entry.addedAt).toLocaleDateString())) + rating + '</span></span>' +
+    '</a>' + attribution +
+  '</div>';
 }

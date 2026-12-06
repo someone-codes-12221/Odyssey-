@@ -10,19 +10,22 @@ export function renderSettings() {
         '<label class="theme-option"><input type="radio" name="theme" value="system"><span class="theme-swatch theme-swatch-system" aria-hidden="true"></span><span><strong>System Default</strong><small>Follow device appearance</small></span></label>' +
       '</fieldset><p id="theme-save-status" class="settings-save-status" role="status" aria-live="polite"></p>' +
     '</section>' +
-    '<section class="settings-section settings-about"><div><p class="eyebrow">LOCAL BY DESIGN</p><h2 class="settings-heading">Your archive stays yours.</h2><p class="settings-copy">Library records and theme preference are stored in IndexedDB on this device. Phase 2 does not connect to a cloud account or external catalogue.</p></div></section>' +
+    '<section class="settings-section settings-about"><div><p class="eyebrow">LOCAL BY DESIGN</p><h2 class="settings-heading">Your archive stays yours.</h2><p class="settings-copy">Your library, notes, ratings, progress and theme remain in this browser. Catalogue search uses public read APIs and caches catalogue metadata separately on this device.</p></div></section>' +
+    '<section class="settings-section settings-about" id="catalogue-credits"><div><p class="eyebrow">CATALOGUE CREDITS</p><h2 class="settings-heading">The sources behind the search.</h2><div class="catalogue-credit-list">' +
+      '<div><strong>TMDB</strong><p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p><a href="https://www.themoviedb.org/about/logos-attribution" target="_blank" rel="noopener noreferrer">Approved TMDB logos and attribution ↗</a></div>' +
+      '<div><strong>AniList</strong><p>Anime and manga catalogue metadata from AniList.</p><a href="https://anilist.co/" target="_blank" rel="noopener noreferrer">Visit AniList ↗</a></div>' +
+      '<div><strong>Google Books</strong><p>Book metadata from the Google Books API.</p><a href="https://books.google.com/" target="_blank" rel="noopener noreferrer">Visit Google Books ↗</a></div>' +
+      '<div><strong>RAWG</strong><p>Video game metadata and artwork from RAWG. Free personal use requires a source link on every page where RAWG data appears.</p><a href="https://rawg.io/" target="_blank" rel="noopener noreferrer">Visit RAWG ↗</a></div>' +
+    '</div><p class="settings-copy">TMDB requires its approved logo in this credits section. Add the official asset from the linked TMDB attribution page before publishing catalogue features broadly.</p></div></section>' +
     '<div class="settings-back"><a class="text-link" href="#/home">Back to the archive <span aria-hidden="true">↗</span></a></div>' +
   '</div>';
 }
 
 export function mountSettings(root) {
-  let active = true;
   const fieldset = root.querySelector("#theme-options");
   const status = root.querySelector("#theme-save-status");
-
   const selected = fieldset?.querySelector('input[value="' + getThemePreference() + '"]');
   if (selected) selected.checked = true;
-
   fieldset?.addEventListener("change", async (event) => {
     if (event.target.name !== "theme") return;
     try {
@@ -32,5 +35,5 @@ export function mountSettings(root) {
       if (status) status.textContent = error.message;
     }
   });
-  return () => { active = false; };
+  return () => {};
 }

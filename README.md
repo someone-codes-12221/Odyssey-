@@ -8,7 +8,7 @@ ODYSSEY is a mobile-first personal media archive for movies, TV shows, anime, bo
 
 - HTML5, CSS custom properties and responsive CSS
 - Vanilla JavaScript ES modules
-- IndexedDB (odyssey-db) for durable local records and preferences
+- IndexedDB for durable local records, preferences and catalogue cache
 - Service Worker and Web App Manifest for PWA installation/offline shell
 - Hash routing for GitHub Pages repository subpaths
 - No framework, package manager or build step
@@ -19,16 +19,19 @@ ODYSSEY is a mobile-first personal media archive for movies, TV shows, anime, bo
     ├── index.html
     ├── manifest.webmanifest
     ├── service-worker.js
-    ├── assets/icons/
+    ├── supabase/
+    │   ├── config.toml
+    │   └── functions/ (tmdb-proxy, rawg-proxy)
     ├── src/
-    │   ├── app.js
-    │   ├── router.js
+    │   ├── app.js, router.js
     │   ├── core/ (database, storage, events, theme)
-    │   ├── components/ (shell, empty-state, media-card, media-form, media-detail, confirmation-dialog)
-    │   ├── modules/library/ (model, validation, repository, service, events)
-    │   ├── pages/ (home, library, add, collections, insights, item, settings)
-    │   └── utils/ (dom, media)
-    └── styles/ (variables, base, layout, components, pages, responsive-fixes, theme, phase2)
+    │   ├── components/ (library forms/cards/details and catalogue search/detail)
+    │   ├── modules/library/ (existing Phase 2 library engine)
+    │   ├── modules/discovery/ (search controller and local search history)
+    │   ├── services/catalog/ (provider adapters, normalisers, cache and configuration)
+    │   ├── pages/ (home, library, add/discovery, catalogue detail, settings, etc.)
+    │   └── utils/
+    └── styles/ (base design, Phase 2, Phase 3 catalogue styles)
 
 ## Run locally
 
@@ -36,7 +39,7 @@ Use a local HTTP server from the repository folder:
 
     python -m http.server 8000
 
-Open http://localhost:8000/. No dependency installation or build process is required.
+Open http://localhost:8000/. No dependency installation or build process is required. External provider requests require internet access.
 
 ## GitHub Pages deployment
 
@@ -49,64 +52,94 @@ The app uses relative URLs for assets and modules. Service-worker scope is deriv
 
 ## Install on Android
 
-Visit the HTTPS Pages site in a Chromium-based browser, allow the first load to finish, then use the browser menu's Install app or Add to Home screen action. The service worker caches the application shell. IndexedDB records remain available offline on the same browser/device.
+Visit the HTTPS Pages site in a Chromium-based browser, allow the first load to finish, then use the browser menu's Install app or Add to Home screen action. The service worker caches the application shell. Personal library records remain available offline on the same browser/device.
 
 ## Database schema
 
-Database version is 2. The upgrade from Phase 1 version 1 is additive: it keeps all six original stores and all existing key paths and adds indexes only. It never clears or recreates the database.
+Database version is 3. The Phase 3 upgrade is additive: it retains the six existing stores and adds a separate `catalogCache` store. It does not clear or recreate the existing media records, library entries, notes, ratings, status history or theme settings.
 
 | Store | Key path | Role |
 | --- | --- | --- |
-| mediaItems | id | Shared media metadata and category metadata |
+| mediaItems | id | Shared media metadata and provider identity |
 | libraryEntries | id | Personal status, progress, rating, notes and completion history |
 | collections | id | Reserved for a later collections phase |
 | activityLogs | id | Local archive activity history |
 | syncQueue | id | Reserved for a future sync phase |
-| settings | key | Local app preferences, including theme |
+| settings | key | Local app preferences and search history |
+| catalogCache | key | Expiring external search and detail responses |
 
-Phase 2 adds indexes for provider IDs, updated/completed dates and activity entry IDs. The original Phase 1 indexes remain.
+A media record contains common fields (title, kind, coverUrl, description, year, genres, creator, external provider identity, categoryMetadata, addedAt, updatedAt). A separate library entry contains user-specific status, category-specific progress, notes, rating, completedAt, completionHistory and statusHistory.
 
-A media record contains common fields (title, kind, coverUrl, description, year, genres, creator, external provider identity, categoryMetadata, addedAt, updatedAt). A separate library entry contains user-specific status, category-specific progress, notes, rating, completedAt, completionHistory and statusHistory. This separation keeps catalogue metadata independent from an individual archive entry.
+Catalogue responses are not saved into the personal library until the user chooses **Add to my library**. The existing library remains the source of truth for saved experiences.
 
-### Progress by category
+## Phase 1 and Phase 2
 
-- Movies: rewatch count.
-- TV: current season and episode; optional total seasons and episodes in category metadata.
-- Anime: current season/episode; optional total episodes and season note.
-- Books: current page; optional total pages.
-- Manga: current chapter and volume; optional total chapters.
-- Games: completion percentage and playtime; optional platform and developer.
+- Editorial mobile-first application shell, hash routing, PWA manifest and offline application shell.
+- Six media categories and universal media / library-entry model.
+- Add, read, update and delete records in IndexedDB.
+- Five statuses, completion history, category-specific progress, ratings and notes.
+- Library search, filters, sorting, duplicate review and detail pages.
+- Dashboard data from the local archive.
+- Light, Dark and System Default themes.
 
-Numbers are validated before writing. Page, episode, chapter, season and rewatch counts cannot be negative; current progress cannot exceed a known total; completion percentage is limited to 0–100.
+## Phase 3 — Search & Discovery
+
+### Providers
+
+- **TMDB** — movie and TV search/detail; posters, backdrops, dates, overview, genres, runtime, TV season and episode counts.
+- **AniList** — anime and manga through the public GraphQL API; title variants, description, covers, genres, dates, episodes, chapters, volumes, studio/author information where returned.
+- **Google Books** — book search/detail; cover, author, publication date, publisher, page count, description, categories and ISBN identifiers.
+- **RAWG** — game search/detail; artwork, release date, genres, developers, publishers, platforms, description and ratings where returned.
+
+Search is debounced (550 ms), uses AbortController cancellation and sequence guards, supports category filtering and load-more, stores the last eight searches locally, and reports partial provider failures instead of hiding them. Successful search results are cached for 24 hours and detail responses for 7 days. Expired cache entries can be used as a labelled stale fallback when a live request fails. Search and details are not claimed to be available offline unless that exact query or detail was cached earlier.
+
+The Add page is the catalogue discovery screen. A manual-entry panel preserves the Phase 2 workflow for titles not found through providers.
+
+### API and key setup
+
+The app is static on GitHub Pages. Do not put TMDB tokens, RAWG keys, Supabase service-role keys or other private credentials in browser JavaScript.
+
+AniList and Google Books use public read endpoints. TMDB and RAWG need credentials and are called through the included Supabase Edge Functions.
+
+1. Create a Supabase project and update `project_id` in `supabase/config.toml`.
+2. Copy your Supabase Project URL and public anon key into `window.ODYSSEY_CONFIG` in the root `index.html` script:
+
+       window.ODYSSEY_CONFIG = Object.freeze({
+         supabaseUrl: "https://YOUR_PROJECT_REF.supabase.co",
+         supabaseAnonKey: "YOUR_PUBLIC_ANON_KEY"
+       });
+
+   These are browser-visible public client settings. Never use a service-role or secret key here.
+3. Set the following secrets in Supabase Edge Function secrets (Dashboard → Edge Functions → Secrets), or locally in the ignored file `supabase/functions/.env`:
+
+       TMDB_READ_ACCESS_TOKEN=...
+       RAWG_API_KEY=...
+       ODYSSEY_ALLOWED_ORIGIN=https://YOUR_GITHUB_USERNAME.github.io
+       ODYSSEY_PUBLIC_CLIENT_KEY=YOUR_PUBLIC_ANON_KEY
+
+   The origin is the site origin only, without the `/Odyssey-` repository path. Do not commit the real `.env` file.
+4. Deploy the functions using the Supabase CLI:
+
+       supabase login
+       supabase link --project-ref YOUR_PROJECT_REF
+       supabase functions deploy tmdb-proxy
+       supabase functions deploy rawg-proxy
+
+   Function configuration sets `verify_jwt = false` because this static no-login version uses a public app key. Each handler also checks the exact configured Origin and app key. This is a lightweight public-app gate, not account authentication; the public key can be seen by visitors. Monitor usage and provider quotas, and add stronger rate limiting before broader public release.
+
+No real provider credentials or Supabase project values are committed in this repository. When the Supabase URL/key are blank, the UI displays an actionable configuration error for TMDB and RAWG rather than silently failing.
+
+### Provider notes and attribution
+
+- TMDB requires this notice in an About/Credits area: “This product uses the TMDB API but is not endorsed or certified by TMDB.” The notice and official logo-guidance link are in Settings → Catalogue Credits. Use only an approved TMDB logo if you decide to display one.
+- AniList documents a normal request limit of 90 requests/minute and currently warns of a temporary 30 requests/minute degraded-state limit. ODYSSEY debounces and caches requests; still avoid rapid repeated searches.
+- Google Books API public volume data is used without putting a private API key in the client.
+- RAWG’s free API terms require attribution with an active link on every page where RAWG data or artwork is used, limit free use to personal/non-commercial projects, and require an API key. ODYSSEY places a RAWG source link on catalogue results, catalogue details, archive cards and saved-entry details. The RAWG terms also specify eligibility requirements; an adult with legal capacity should review the terms and handle any account/key setup. Confirm current terms and plan limits before deployment or public/commercial use.
 
 ## Theme preferences
 
-Settings offers Light Mode, Dark Mode and System Default. The selected value is stored in the existing settings object store under key theme. A small localStorage mirror is read before the stylesheets to avoid a flash while IndexedDB opens; IndexedDB remains the durable source of truth. System Default follows prefers-color-scheme changes.
-
-## Current implementation
-
-### Phase 1 — Foundation
-- Editorial mobile-first application shell and five primary destinations.
-- Hash-based routing, IndexedDB v1, PWA manifest and application-shell cache.
-
-### Phase 2 — Library Engine
-- Universal media model and a separate user library-entry model.
-- Create, read, update and delete records entirely in IndexedDB.
-- Five statuses, completion history, rating, notes and category-specific progress.
-- Library search, category/status filters and sorting.
-- Duplicate review dialog, detail view, status changes and delete confirmation.
-- Live Home archive counts and lists driven by stored records.
-- Light, Dark and System Default themes.
-
-Search and filtering operate on records stored on the current device. No external catalogue API, authentication or cloud sync is included.
-
-## Development roadmap
-
-- Phase 3 — Catalogue discovery: external metadata search and matching.
-- Phase 4 — Collections and notes: custom collections, descriptions and covers.
-- Phase 5 — Insights: statistics and activity views derived from the archive.
-- Phase 6 — Sync and resilience: optional account layer, cloud sync, conflict handling and backup/restore.
+Settings offers Light Mode, Dark Mode and System Default. The selected value remains in the existing settings store. System Default follows the device appearance.
 
 ## Data and privacy
 
-Your media metadata, library entries, notes, ratings, progress and theme preference are stored locally in this browser's IndexedDB. Clearing site data in the browser can remove this archive. Phase 2 does not transmit personal archive data to a server.
+Your personal media records, library entries, notes, ratings, progress, history and theme preference remain in this browser's IndexedDB. Catalogue responses and search history are cached locally. Catalogue searches send the search text to the selected external provider (or the Supabase proxy); they do not send your personal library, notes, ratings or progress. Clearing site data in the browser can remove this local archive.

@@ -1,0 +1,8 @@
+# Replace this with the project reference from your Supabase project.
+project_id = "replace-with-your-project-ref"
+
+[functions.tmdb-proxy]
+verify_jwt = false
+
+[functions.rawg-proxy]
+verify_jwt = false

@@ -17,6 +17,21 @@ function optionalText(value) {
   return String(value ?? "").trim();
 }
 
+function cloneSafeMetadata(source, metadata, errors) {
+  if (!source || typeof source !== "object") return;
+  for (const [key, value] of Object.entries(source)) {
+    if (["totalSeasons", "totalEpisodes", "totalPages", "totalChapters", "platform", "developer", "seasonLabel"].includes(key)) continue;
+    if (!/^[a-zA-Z][\w-]{0,40}$/.test(key) || key === "__proto__") continue;
+    try {
+      const serialized = JSON.stringify(value);
+      if (serialized.length <= 20000) metadata[key] = JSON.parse(serialized);
+      else errors.push("Some catalogue metadata was too large to save.");
+    } catch {
+      // Skip values that cannot be safely represented as JSON.
+    }
+  }
+}
+
 function cleanMetadata(kind, source, errors) {
   const metadata = {};
   const putNumber = (key, label, min = 1) => {
@@ -38,6 +53,7 @@ function cleanMetadata(kind, source, errors) {
     if (optionalText(source?.platform)) metadata.platform = optionalText(source.platform);
     if (optionalText(source?.developer)) metadata.developer = optionalText(source.developer);
   }
+  cloneSafeMetadata(source, metadata, errors);
   return metadata;
 }
 
@@ -98,7 +114,9 @@ export function validateMediaDraft(input = {}) {
   const provider = optionalText(input.externalProvider?.provider);
   const providerId = optionalText(input.externalProvider?.id);
   if (Boolean(provider) !== Boolean(providerId)) errors.push("Enter both an external provider and its ID, or leave both blank.");
-  const externalProvider = provider && providerId ? { provider, id: providerId, key: (provider + ":" + providerId).toLocaleLowerCase() } : null;
+  const externalProvider = provider && providerId
+    ? { provider, id: providerId, key: (provider + ":" + kind + ":" + providerId).toLocaleLowerCase() }
+    : null;
   const categoryMetadata = cleanMetadata(kind, input.categoryMetadata || {}, errors);
   const progress = cleanProgress(kind, input.progress || {}, categoryMetadata, errors);
 

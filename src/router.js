@@ -6,6 +6,7 @@ import { renderCollections } from "./pages/collections.js";
 import { renderInsights } from "./pages/insights.js";
 import { renderItemPage, mountItemPage } from "./pages/item.js";
 import { renderSettings, mountSettings } from "./pages/settings.js";
+import { renderCataloguePage, mountCataloguePage } from "./pages/catalogue.js";
 
 const routes = {
   home: { render: renderHome, mount: mountHome },
@@ -14,7 +15,8 @@ const routes = {
   collections: { render: renderCollections },
   insights: { render: renderInsights },
   settings: { render: renderSettings, mount: mountSettings },
-  item: { render: renderItemPage, mount: mountItemPage }
+  item: { render: renderItemPage, mount: mountItemPage },
+  catalogue: { render: renderCataloguePage, mount: mountCataloguePage }
 };
 
 let activeCleanup = null;
@@ -29,15 +31,16 @@ function readLocation() {
   return {
     name,
     params: {
-      id: name === "item" ? decodeURIComponent(parts[1] || "") : "",
-      editId: query.get("edit") || "",
-      kind: query.get("kind") || "movie"
+      id: name === "item" ? decodeURIComponent(parts[1] || "") : name === "catalogue" ? decodeURIComponent(parts[3] || "") : "",
+      provider: name === "catalogue" ? decodeURIComponent(parts[1] || "") : "",
+      kind: name === "catalogue" ? decodeURIComponent(parts[2] || "") : (query.get("kind") || "all"),
+      editId: query.get("edit") || ""
     }
   };
 }
 
 function updateNavigation(activeRoute) {
-  const selectedRoute = activeRoute === "item" ? "library" : activeRoute;
+  const selectedRoute = activeRoute === "item" ? "library" : activeRoute === "catalogue" ? "add" : activeRoute;
   document.querySelectorAll("[data-route-link]").forEach((link) => {
     const active = link.dataset.routeLink === selectedRoute;
     link.classList.toggle("is-active", active);
@@ -57,7 +60,10 @@ function renderCurrentRoute() {
   const route = routes[location.name];
   page.innerHTML = route.render(location.params);
   updateNavigation(location.name);
-  document.title = "ODYSSEY — " + (location.name === "item" ? "Archive Entry" : location.name.charAt(0).toUpperCase() + location.name.slice(1));
+  const title = location.name === "item" ? "Archive Entry" :
+    location.name === "catalogue" ? "Catalogue Detail" :
+    location.name.charAt(0).toUpperCase() + location.name.slice(1);
+  document.title = "ODYSSEY — " + title;
   page.focus({ preventScroll: true });
 
   if (typeof route.mount === "function") {

@@ -1,0 +1,15 @@
+# Local credentials
+.env
+.env.*
+!.env.example
+supabase/functions/.env
+supabase/functions/.env.*
+!supabase/functions/.env.example
+
+# Supabase local state
+.supabase/
+
+# Editor / operating system
+.DS_Store
+.idea/
+.vscode/

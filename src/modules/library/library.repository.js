@@ -20,17 +20,13 @@ function activityRecord(entryId, type, detail = {}) {
 
 function joinRecords(entries, mediaItems) {
   const byId = new Map(mediaItems.map((item) => [item.id, item]));
-  return entries
-    .map((entry) => ({ entry, mediaItem: byId.get(entry.mediaItemId) }))
-    .filter((record) => record.mediaItem);
+  return entries.map((entry) => ({ entry, mediaItem: byId.get(entry.mediaItemId) })).filter((record) => record.mediaItem);
 }
 
 export function listLibraryRecords() {
   return performTransaction(["libraryEntries", "mediaItems"], (stores) =>
-    Promise.all([
-      requestPromise(stores.libraryEntries.getAll()),
-      requestPromise(stores.mediaItems.getAll())
-    ]).then(([entries, mediaItems]) => joinRecords(entries, mediaItems))
+    Promise.all([requestPromise(stores.libraryEntries.getAll()), requestPromise(stores.mediaItems.getAll())])
+      .then(([entries, mediaItems]) => joinRecords(entries, mediaItems))
   );
 }
 
@@ -42,57 +38,53 @@ export function queryLibraryRecords(options = {}) {
     const itemRequest = options.kind && options.kind !== "all"
       ? stores.mediaItems.index("by-kind").getAll(options.kind)
       : stores.mediaItems.getAll();
-
     return Promise.all([requestPromise(entryRequest), requestPromise(itemRequest)]).then(([entries, mediaItems]) => {
       const query = normalizeTitle(options.query || "");
-      const matchingItems = query
-        ? mediaItems.filter((item) => String(item.normalizedTitle || "").includes(query))
-        : mediaItems;
+      const matchingItems = query ? mediaItems.filter((item) => String(item.normalizedTitle || "").includes(query)) : mediaItems;
       return joinRecords(entries, matchingItems);
     });
   });
 }
 
 export function findEntriesByStatus(status) {
-  return performTransaction("libraryEntries", (stores) =>
-    requestPromise(stores.libraryEntries.index("by-status").getAll(status))
-  );
+  return performTransaction("libraryEntries", (stores) => requestPromise(stores.libraryEntries.index("by-status").getAll(status)));
 }
-
 export function findMediaItemsByKind(kind) {
-  return performTransaction("mediaItems", (stores) =>
-    requestPromise(stores.mediaItems.index("by-kind").getAll(kind))
-  );
+  return performTransaction("mediaItems", (stores) => requestPromise(stores.mediaItems.index("by-kind").getAll(kind)));
 }
-
 export async function searchMediaItemsByTitle(query) {
   const normalized = normalizeTitle(query);
   if (!normalized) return [];
-  return performTransaction("mediaItems", (stores) =>
-    requestPromise(stores.mediaItems.index("by-normalized-title").getAll())
-      .then((items) => items.filter((item) => String(item.normalizedTitle || "").includes(normalized)))
-  );
+  return performTransaction("mediaItems", (stores) => requestPromise(stores.mediaItems.index("by-normalized-title").getAll())
+    .then((items) => items.filter((item) => String(item.normalizedTitle || "").includes(normalized))));
 }
 
 export function getLibraryRecord(entryId) {
-  return performTransaction(["libraryEntries", "mediaItems"], (stores) =>
-    new Promise((resolve, reject) => {
-      const entryRequest = stores.libraryEntries.get(entryId);
-      entryRequest.onerror = () => reject(entryRequest.error);
-      entryRequest.onsuccess = () => {
-        const entry = entryRequest.result;
-        if (!entry) {
-          resolve(null);
-          return;
-        }
-        const mediaRequest = stores.mediaItems.get(entry.mediaItemId);
-        mediaRequest.onerror = () => reject(mediaRequest.error);
-        mediaRequest.onsuccess = () => {
-          resolve(mediaRequest.result ? { entry, mediaItem: mediaRequest.result } : null);
-        };
-      };
-    })
-  );
+  return performTransaction(["libraryEntries", "mediaItems"], (stores) => new Promise((resolve, reject) => {
+    const entryRequest = stores.libraryEntries.get(entryId);
+    entryRequest.onerror = () => reject(entryRequest.error);
+    entryRequest.onsuccess = () => {
+      const entry = entryRequest.result;
+      if (!entry) return resolve(null);
+      const mediaRequest = stores.mediaItems.get(entry.mediaItemId);
+      mediaRequest.onerror = () => reject(mediaRequest.error);
+      mediaRequest.onsuccess = () => resolve(mediaRequest.result ? { entry, mediaItem: mediaRequest.result } : null);
+    };
+  }));
+}
+
+export function getLibraryRecordForMediaItem(mediaItemId) {
+  return performTransaction(["libraryEntries", "mediaItems"], (stores) => new Promise((resolve, reject) => {
+    const entryRequest = stores.libraryEntries.index("by-media-item").get(mediaItemId);
+    entryRequest.onerror = () => reject(entryRequest.error);
+    entryRequest.onsuccess = () => {
+      const entry = entryRequest.result;
+      if (!entry) return resolve(null);
+      const mediaRequest = stores.mediaItems.get(mediaItemId);
+      mediaRequest.onerror = () => reject(mediaRequest.error);
+      mediaRequest.onsuccess = () => resolve(mediaRequest.result ? { entry, mediaItem: mediaRequest.result } : null);
+    };
+  }));
 }
 
 export function findMediaItems() {
@@ -135,12 +127,8 @@ export function removeLibraryRecord(record) {
 export function getSetting(key) {
   return performTransaction("settings", (stores) => requestPromise(stores.settings.get(key)));
 }
-
 export function saveSetting(key, value) {
-  return performTransaction("settings", (stores) =>
-    requestPromise(stores.settings.put({
-      key,
-      value,
-      updatedAt: new Date().toISOString()
-    })), "readwrite");
+  return performTransaction("settings", (stores) => requestPromise(stores.settings.put({
+    key, value, updatedAt: new Date().toISOString()
+  })), "readwrite");
 }

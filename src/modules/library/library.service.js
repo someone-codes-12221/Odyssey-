@@ -1,13 +1,9 @@
 import { validateMediaDraft } from "./library.validation.js";
 import { createMediaItem, createLibraryEntry as buildLibraryEntry, normalizeTitle } from "./library.model.js";
 import {
-  listLibraryRecords,
-  queryLibraryRecords,
-  getLibraryRecord,
-  findMediaItems,
-  insertLibraryRecord,
-  updateLibraryRecord,
-  removeLibraryRecord
+  listLibraryRecords, queryLibraryRecords, getLibraryRecord,
+  getLibraryRecordForMediaItem as findLibraryRecordForMediaItem,
+  findMediaItems, insertLibraryRecord, updateLibraryRecord, removeLibraryRecord
 } from "./library.repository.js";
 import { emitLibraryChanged } from "./library.events.js";
 import { MEDIA_STATUSES } from "../../utils/media.js";
@@ -19,7 +15,6 @@ export class LibraryValidationError extends Error {
     this.errors = errors;
   }
 }
-
 export class DuplicateMediaError extends Error {
   constructor(matches) {
     super("Potential duplicates found.");
@@ -28,18 +23,24 @@ export class DuplicateMediaError extends Error {
   }
 }
 
+function externalKey(item) {
+  const external = item.externalProvider;
+  if (!external?.provider || !external?.id) return "";
+  return (external.provider + ":" + item.kind + ":" + external.id).toLocaleLowerCase();
+}
+
 export async function findPotentialDuplicates(draft, excludeMediaItemId = null) {
   const kind = draft.kind;
   const titleKey = normalizeTitle(draft.title);
   const provider = draft.externalProvider?.provider || "";
   const providerId = draft.externalProvider?.id || "";
-  const externalKey = draft.externalProvider?.key || (provider && providerId ? (provider + ":" + providerId).toLocaleLowerCase() : null);
-  if (!kind || (!titleKey && !externalKey)) return [];
+  const expectedKey = provider && providerId ? (provider + ":" + kind + ":" + providerId).toLocaleLowerCase() : "";
+  if (!kind || (!titleKey && !expectedKey)) return [];
   const items = await findMediaItems();
   return items.filter((item) => {
-    if (item.id === excludeMediaItemId) return false;
-    const sameProvider = externalKey && item.externalProvider?.key === externalKey;
-    const sameTitle = item.kind === kind && item.normalizedTitle === titleKey;
+    if (item.id === excludeMediaItemId || item.kind !== kind) return false;
+    const sameProvider = expectedKey && externalKey(item) === expectedKey;
+    const sameTitle = Boolean(titleKey) && item.normalizedTitle === titleKey;
     return Boolean(sameProvider || sameTitle);
   });
 }
@@ -56,17 +57,14 @@ function sortRecords(records, sort) {
 export async function getLibrary(options = {}) {
   return sortRecords(await queryLibraryRecords(options), options.sort || "recent");
 }
-
-export async function getLibraryEntry(entryId) {
-  return getLibraryRecord(entryId);
-}
+export async function getLibraryEntry(entryId) { return getLibraryRecord(entryId); }
+export async function getLibraryRecordForMediaItem(mediaItemId) { return findLibraryRecordForMediaItem(mediaItemId); }
 
 export async function createLibraryEntry(draft, options = {}) {
   const checked = validateMediaDraft(draft);
   if (!checked.valid) throw new LibraryValidationError(checked.errors);
   const duplicates = await findPotentialDuplicates(checked.data);
   if (duplicates.length && !options.allowDuplicate) throw new DuplicateMediaError(duplicates);
-
   const mediaItem = createMediaItem(checked.data);
   const entry = buildLibraryEntry(mediaItem, checked.data);
   await insertLibraryRecord(mediaItem, entry);
@@ -77,12 +75,10 @@ export async function createLibraryEntry(draft, options = {}) {
 export async function updateLibraryEntry(entryId, draft, options = {}) {
   const existing = await getLibraryRecord(entryId);
   if (!existing) throw new Error("This archive entry could not be found.");
-
   const checked = validateMediaDraft(draft);
   if (!checked.valid) throw new LibraryValidationError(checked.errors);
   const duplicates = await findPotentialDuplicates(checked.data, existing.mediaItem.id);
   if (duplicates.length && !options.allowDuplicate) throw new DuplicateMediaError(duplicates);
-
   const mediaItem = createMediaItem(checked.data, existing.mediaItem);
   const entry = buildLibraryEntry(mediaItem, checked.data, existing.entry);
   await updateLibraryRecord(mediaItem, entry, existing.entry.status !== entry.status ? "status-changed" : "updated");
@@ -94,13 +90,7 @@ export async function changeLibraryStatus(entryId, status) {
   if (!MEDIA_STATUSES.some((item) => item.id === status)) throw new Error("Choose a valid status.");
   const existing = await getLibraryRecord(entryId);
   if (!existing) throw new Error("This archive entry could not be found.");
-  const draft = {
-    ...existing.mediaItem,
-    status,
-    progress: existing.entry.progress,
-    notes: existing.entry.notes,
-    rating: existing.entry.rating
-  };
+  const draft = { ...existing.mediaItem, status, progress: existing.entry.progress, notes: existing.entry.notes, rating: existing.entry.rating };
   return updateLibraryEntry(entryId, draft, { allowDuplicate: true });
 }
 

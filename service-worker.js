@@ -1,22 +1,29 @@
 const CACHE_PREFIX = "odyssey-shell-";
-const CACHE_VERSION = "v4";
+const CACHE_VERSION = "v5";
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
 const APP_SHELL = [
   "./index.html", "./manifest.webmanifest",
   "./styles/variables.css", "./styles/base.css", "./styles/layout.css",
   "./styles/components.css", "./styles/pages.css", "./styles/responsive-fixes.css",
-  "./styles/theme.css", "./styles/phase2.css",
+  "./styles/theme.css", "./styles/phase2.css", "./styles/catalog.css",
   "./src/app.js", "./src/router.js",
   "./src/core/database.js", "./src/core/storage.js", "./src/core/events.js", "./src/core/theme.js",
   "./src/components/shell.js", "./src/components/empty-state.js",
   "./src/components/media-card.js", "./src/components/media-form.js",
   "./src/components/media-detail.js", "./src/components/confirmation-dialog.js",
+  "./src/components/search-bar.js", "./src/components/search-result.js", "./src/components/search-results.js",
+  "./src/components/catalogue-detail.js",
   "./src/pages/home.js", "./src/pages/library.js", "./src/pages/add.js",
-  "./src/pages/collections.js", "./src/pages/insights.js", "./src/pages/item.js", "./src/pages/settings.js",
+  "./src/pages/collections.js", "./src/pages/insights.js", "./src/pages/item.js", "./src/pages/settings.js", "./src/pages/catalogue.js",
   "./src/modules/library/library.model.js", "./src/modules/library/library.validation.js",
   "./src/modules/library/library.repository.js", "./src/modules/library/library.service.js",
   "./src/modules/library/library.events.js",
+  "./src/modules/discovery/discovery.controller.js", "./src/modules/discovery/discovery.state.js",
+  "./src/services/catalog/config.js", "./src/services/catalog/catalog.cache.js",
+  "./src/services/catalog/catalog.normalizer.js", "./src/services/catalog/catalog.service.js",
+  "./src/services/catalog/providers/tmdb.js", "./src/services/catalog/providers/anilist.js",
+  "./src/services/catalog/providers/google-books.js", "./src/services/catalog/providers/rawg.js",
   "./src/utils/dom.js", "./src/utils/media.js",
   "./assets/icons/odyssey-icon.svg", "./assets/icons/odyssey-maskable.svg"
 ];

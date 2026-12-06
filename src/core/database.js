@@ -1,7 +1,7 @@
 const DATABASE_NAME = "odyssey-db";
-const DATABASE_VERSION = 2;
+const DATABASE_VERSION = 3;
 
-export const STORE_NAMES = Object.freeze(["mediaItems", "libraryEntries", "collections", "activityLogs", "syncQueue", "settings"]);
+export const STORE_NAMES = Object.freeze(["mediaItems", "libraryEntries", "collections", "activityLogs", "syncQueue", "settings", "catalogCache"]);
 let databasePromise = null;
 
 export class OdysseyDatabaseError extends Error {
@@ -27,7 +27,7 @@ function createIndex(store, name, keyPath, options = {}) {
   if (!store.indexNames.contains(name)) store.createIndex(name, keyPath, options);
 }
 
-// Version 2 extends existing stores. It never deletes records or changes key paths.
+// Version 3 adds only the catalogue cache. Existing Phase 1 and Phase 2 stores are retained.
 function upgradeDatabase(database, transaction) {
   let store;
   store = ensureStore(database, transaction, "mediaItems", "id");
@@ -56,6 +56,9 @@ function upgradeDatabase(database, transaction) {
 
   store = ensureStore(database, transaction, "settings", "key");
   createIndex(store, "by-updated-at", "updatedAt");
+
+  store = ensureStore(database, transaction, "catalogCache", "key");
+  createIndex(store, "by-expires-at", "expiresAt");
 }
 
 export function openDatabase() {
