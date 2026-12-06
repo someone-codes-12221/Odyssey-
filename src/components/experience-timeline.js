@@ -67,8 +67,8 @@ export function buildTimelineEvents(record, logs = []) {
     });
   });
   (entry.completionHistory || []).forEach((date, index) => {
-    const represented = (entry.statusHistory || []).some((item) =>
-      item.status === "COMPLETED" && item.changedAt === date
+    const represented = (entry.statusHistory || []).some((item, statusIndex) =>
+      statusIndex > 0 && item.status === "COMPLETED" && item.changedAt === date
     );
     if (!represented) events.push({
       occurredAt: date, title: "Marked completed",
