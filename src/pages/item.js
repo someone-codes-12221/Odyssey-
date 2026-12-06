@@ -139,17 +139,13 @@ export function mountItemPage(root, params = {}) {
       }
     });
 
-    root.querySelector('[data-progress-action="rewatch"]')?.addEventListener("click", async (event) => {
-      const button = event.currentTarget;
-      button.disabled = true;
-      try {
-        await logExperienceSession(params.id, { sessionType: "rewatch" });
-        await load();
-        showFeedback("#session-save-feedback", "Viewing recorded.");
-      } catch (error) {
-        showFeedback("#session-save-feedback", error.message);
-        button.disabled = false;
-      }
+    root.querySelector('[data-progress-action="rewatch"]')?.addEventListener("click", () => {
+      const form = root.querySelector("#experience-session-form");
+      const type = form?.querySelector('[name="sessionType"]');
+      const date = form?.querySelector('[name="occurredAt"]');
+      if (type) type.value = "rewatch";
+      form?.scrollIntoView({ behavior: "smooth", block: "center" });
+      date?.focus({ preventScroll: true });
     });
 
     root.querySelector("#experience-session-form")?.addEventListener("submit", async (event) => {
