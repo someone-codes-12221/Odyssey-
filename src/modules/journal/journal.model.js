@@ -11,6 +11,7 @@ export const JOURNAL_FIELDS = Object.freeze({
   thoughtsOnEnding: { label: "Thoughts on the ending", hint: "How did the ending land for you?" },
   favouriteChapter: { label: "Favourite chapter", hint: "Which chapter would you revisit?" },
   gameplayExperience: { label: "Gameplay experience", hint: "How did it feel to play?" },
+  favouriteCreator: { label: "Favourite creator", hint: "An author, director, artist, studio or other creator worth noting." },
   privateNotes: { label: "Private journal notes", hint: "Anything else you want to keep here." }
 });
 
@@ -42,6 +43,7 @@ export function getJournalPrompts(kind) {
 export function getJournalCommonPrompts() {
   return [
     { key: "personalReview", label: "Personal review", hint: "A few honest words, or leave it blank." },
+    { key: "favouriteCreator", ...JOURNAL_FIELDS.favouriteCreator },
     { key: "highlights", label: "Personal highlights", hint: "One highlight per line." },
     { key: "privateNotes", ...JOURNAL_FIELDS.privateNotes }
   ];
