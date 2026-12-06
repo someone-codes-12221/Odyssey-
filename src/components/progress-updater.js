@@ -2,7 +2,7 @@ import { escapeHTML } from "../utils/dom.js";
 import { getSessionTypes } from "../modules/progress/progress.service.js";
 
 function progressField(name, label, value, options = {}) {
-  const max = options.max !== undefined ? ' max="' + escapeHTML(options.max) + '"' : "";
+  const max = options.max !== undefined && options.max !== null && Number.isFinite(Number(options.max)) ? ' max="' + escapeHTML(options.max) + '"' : "";
   const step = options.step || "1";
   return '<label class="quick-progress-field"><span>' + escapeHTML(label) + '</span><input type="number" name="' + name +
     '" inputmode="decimal" min="0"' + max + ' step="' + step + '" value="' +
