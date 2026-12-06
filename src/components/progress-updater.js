@@ -27,11 +27,6 @@ function progressFields(record) {
   return "";
 }
 
-function localDateTimeNow() {
-  const date = new Date(Date.now() - new Date().getTimezoneOffset() * 60000);
-  return date.toISOString().slice(0, 16);
-}
-
 function remaining(kind, field, totalField, record) {
   const total = record.mediaItem.categoryMetadata?.[totalField];
   if (total === null || total === undefined || total === "") return undefined;
@@ -78,7 +73,7 @@ export function renderProgressUpdater(record) {
     '<form id="experience-session-form"><div class="session-form-grid">' +
     '<label class="quick-progress-field"><span>Session</span><select name="sessionType" required>' + sessions + '</select></label>' +
     (amountField ? amountField : '') + durationField +
-    '<label class="quick-progress-field"><span>Date and time</span><input type="datetime-local" name="occurredAt" required value="' + localDateTimeNow() + '"></label>' +
+    '<label class="quick-progress-field"><span>Date and time</span><input type="datetime-local" name="occurredAt" required></label>' +
     '<label class="quick-progress-field session-note-field"><span>Personal note (optional)</span><textarea name="note" rows="2" maxlength="1200" placeholder="A detail from this session…"></textarea></label>' +
     '</div><div class="session-form-actions"><button class="button button-outline" type="submit">Save session</button><span id="session-save-feedback" role="status" aria-live="polite"></span></div></form></div>' +
     '</section>';
