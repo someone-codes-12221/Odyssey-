@@ -1,4 +1,4 @@
-import { getLibrary } from "../modules/library/library.service.js";
+import { getLibrary, setLibraryFavorite } from "../modules/library/library.service.js";
 import { onLibraryChanged } from "../modules/library/library.events.js";
 import { renderMediaCard } from "../components/media-card.js";
 import { MEDIA_TYPES, MEDIA_STATUSES } from "../utils/media.js";
@@ -18,9 +18,9 @@ export function renderLibrary() {
     '<section class="library-tools" aria-label="Library controls">' +
       '<div class="library-search-wrap"><label class="visually-hidden" for="library-search">Search your library</label><span class="search-symbol" aria-hidden="true">⌕</span><input id="library-search" class="library-search" type="search" placeholder="Search by title" autocomplete="off"><button id="clear-search" class="clear-search" type="button" aria-label="Clear search" hidden>×</button></div>' +
       '<label class="sort-control"><span>STATUS</span><select id="library-status" aria-label="Filter by status">' + statusOptions + '</select></label>' +
-      '<label class="sort-control"><span>SORT BY</span><select id="library-sort" aria-label="Sort library"><option value="recent">Recently added</option><option value="title">Alphabetical</option><option value="rating">Highest rated</option><option value="updated">Recently updated</option></select></label>' +
+      '<label class="sort-control"><span>SORT BY</span><select id="library-sort" aria-label="Sort library"><option value="recent">Recently added</option><option value="title">Alphabetical</option><option value="rating">Highest rated</option><option value="updated">Recently updated</option><option value="favorites">Favourites first</option></select></label>' +
     '</section>' +
-    '<div class="library-filter-row"><div class="filter-chips" role="group" aria-label="Filter by media type">' + chips + '</div><p class="filter-summary" id="library-filter-state" aria-live="polite">Loading archive…</p></div>' +
+    '<div class="library-filter-row"><div class="filter-chips" role="group" aria-label="Filter by media type">' + chips + '</div><div class="library-filter-extras"><button id="favorites-filter" class="filter-chip favorites-filter" type="button" aria-pressed="false">☆ Favourites</button><p class="filter-summary" id="library-filter-state" aria-live="polite">Loading archive…</p></div></div>' +
     '<div class="library-results" id="library-results" aria-live="polite"><div class="boot-state"><span class="compass-glyph">✣</span><p>Opening your archive…</p></div></div>' +
     '<div class="library-add-link"><a class="button button-dark" href="#/add">Add an entry <span aria-hidden="true">↗</span></a></div>' +
   '</div>';
@@ -32,9 +32,10 @@ export function mountLibrary(root) {
   const sort = root.querySelector("#library-sort");
   const status = root.querySelector("#library-status");
   const filterState = root.querySelector("#library-filter-state");
+  const favoritesFilter = root.querySelector("#favorites-filter");
   const results = root.querySelector("#library-results");
   const chips = Array.from(root.querySelectorAll("[data-library-category]"));
-  const state = { kind: "all", status: "all", query: "", sort: "recent" };
+  const state = { kind: "all", status: "all", query: "", sort: "recent", favoritesOnly: false };
   let timer = null;
   let active = true;
 
@@ -44,12 +45,13 @@ export function mountLibrary(root) {
       if (!active) return;
       filterState.textContent = records.length + (records.length === 1 ? " ENTRY" : " ENTRIES");
       if (!records.length) {
-        const hasFilters = state.query || state.kind !== "all" || state.status !== "all";
+        const hasFilters = state.query || state.kind !== "all" || state.status !== "all" || state.favoritesOnly;
         results.innerHTML = '<div class="library-empty"><div class="library-empty-art" aria-hidden="true"><span class="library-empty-ring"></span><span>✣</span></div><p class="eyebrow">' + (hasFilters ? "NO MATCHES FOUND" : "A BLANK PAGE, IN THE BEST WAY") + '</p><h2>' + (hasFilters ? "Nothing on this path." : "Your archive<br><em>starts here.</em>") + '</h2><p class="body-copy">' + (hasFilters ? "Try another search or clear one of the filters." : "Nothing has been added yet. When you find something worth remembering, give it a place in your library.") + '</p>' + (hasFilters ? '<button id="reset-library-filters" class="text-link" type="button">Clear filters ×</button>' : '<a class="button button-dark" href="#/add">Add your first entry <span aria-hidden="true">↗</span></a>') + '</div>';
         results.querySelector("#reset-library-filters")?.addEventListener("click", () => {
-          state.kind = "all"; state.status = "all"; state.query = ""; state.sort = "recent";
+          state.kind = "all"; state.status = "all"; state.query = ""; state.sort = "recent"; state.favoritesOnly = false;
           search.value = ""; status.value = "all"; sort.value = "recent";
           chips.forEach((chip) => { const selected = chip.dataset.libraryCategory === "all"; chip.classList.toggle("is-selected", selected); chip.setAttribute("aria-pressed", String(selected)); });
+          favoritesFilter.setAttribute("aria-pressed", "false"); favoritesFilter.classList.remove("is-selected");
           clear.hidden = true; load();
         });
         return;
@@ -70,6 +72,12 @@ export function mountLibrary(root) {
     search.value = ""; state.query = ""; clear.hidden = true; load(); search.focus();
   });
   status.addEventListener("change", () => { state.status = status.value; load(); });
+  favoritesFilter?.addEventListener("click", () => {
+    state.favoritesOnly = !state.favoritesOnly;
+    favoritesFilter.setAttribute("aria-pressed", String(state.favoritesOnly));
+    favoritesFilter.classList.toggle("is-selected", state.favoritesOnly);
+    load();
+  });
   sort.addEventListener("change", () => { state.sort = sort.value; load(); });
   chips.forEach((chip) => chip.addEventListener("click", () => {
     state.kind = chip.dataset.libraryCategory;
@@ -80,6 +88,15 @@ export function mountLibrary(root) {
     });
     load();
   }));
+
+  results.addEventListener("click", async (event) => {
+    const button = event.target.closest("[data-favorite-toggle]");
+    if (!button) return;
+    event.preventDefault(); event.stopPropagation(); button.disabled = true;
+    try { await setLibraryFavorite(button.dataset.favoriteToggle, button.getAttribute("aria-pressed") !== "true"); }
+    catch (error) { window.alert(error.message); }
+    finally { button.disabled = false; }
+  });
 
   const unsubscribe = onLibraryChanged(load);
   load();
