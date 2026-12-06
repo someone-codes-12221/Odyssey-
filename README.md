@@ -31,7 +31,7 @@ ODYSSEY is a mobile-first personal media archive for movies, TV shows, anime, bo
     │   ├── services/catalog/ (provider adapters, normalisers, cache and configuration)
     │   ├── pages/ (home, library, add/discovery, catalogue detail, settings, etc.)
     │   └── utils/
-    └── styles/ (base design, Phase 2, Phase 3 catalogue styles)
+    └── styles/ (base design, Phase 2, Phase 3 catalogue and Phase 4 journal styles)
 
 ## Run locally
 
