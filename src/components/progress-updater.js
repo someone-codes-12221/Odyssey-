@@ -3,6 +3,7 @@ import { getSessionTypes } from "../modules/progress/progress.service.js";
 
 function progressField(name, label, value, options = {}) {
   const max = options.max !== undefined && options.max !== null && Number.isFinite(Number(options.max)) ? ' max="' + escapeHTML(options.max) + '"' : "";
+  const min = options.min !== undefined ? options.min : 0;
   const step = options.step || "1";
   return '<label class="quick-progress-field"><span>' + escapeHTML(label) + '</span><input type="number" name="' + name +
     '" inputmode="decimal" min="0"' + max + ' step="' + step + '" value="' +
@@ -31,6 +32,12 @@ function localDateTimeNow() {
   return date.toISOString().slice(0, 16);
 }
 
+function remaining(kind, field, totalField, record) {
+  const total = record.mediaItem.categoryMetadata?.[totalField];
+  if (total === null || total === undefined || total === "") return undefined;
+  return Math.max(0, Number(total) - (Number(record.entry.progress?.[field]) || 0));
+}
+
 function sessionAmountLabel(kind) {
   return ({
     tv: "Episodes completed",
@@ -45,8 +52,17 @@ export function renderProgressUpdater(record) {
   const kind = record.mediaItem.kind;
   const sessionTypes = getSessionTypes(kind);
   const amountLabel = sessionAmountLabel(kind);
+  const amountOptions = kind === "tv" || kind === "anime"
+    ? { min: 1, max: remaining(kind, "currentEpisode", "totalEpisodes", record) }
+    : kind === "book"
+      ? { min: 1, max: remaining(kind, "currentPage", "totalPages", record) }
+      : kind === "manga"
+        ? { min: 1, max: remaining(kind, "currentChapter", "totalChapters", record) }
+        : kind === "game"
+          ? { min: 1, max: Math.max(0, 100 - (Number(record.entry.progress?.completionPercent) || 0)) }
+          : {};
   const amountField = amountLabel
-    ? progressField("progressAmount", amountLabel, "", { max: kind === "game" ? 100 : undefined, step: "1" })
+    ? progressField("progressAmount", amountLabel, kind === "game" ? "" : 1, amountOptions)
     : "";
   const durationField = progressField("durationMinutes", "Duration (minutes)", "", { max: 1440 });
   const sessions = sessionTypes.map((type) => '<option value="' + type.value + '">' + escapeHTML(type.label) + '</option>').join("");
