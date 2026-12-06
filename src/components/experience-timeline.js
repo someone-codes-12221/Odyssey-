@@ -7,7 +7,7 @@ function dateLabel(value) {
 }
 
 function progressDescription(change) {
-  if (!change || !Object.keys(change).length) return "Progress record saved";
+  if (!change || !Object.keys(change).length) return "No progress change recorded";
   return Object.entries(change).map(([key, values]) => {
     const label = key.replace(/([A-Z])/g, " $1").toLowerCase();
     return label + ": " + (values.from ?? "—") + " → " + (values.to ?? "—");
@@ -27,7 +27,8 @@ function eventFromLog(log) {
       gameplay: "Gameplay session recorded"
     })[type] || "Experience session recorded";
     const changes = progressDescription(detail.progressChange);
-    return { occurredAt: log.occurredAt, title, body: changes, note: detail.note, detail };
+    const duration = detail.durationMinutes ? "Duration: " + detail.durationMinutes + " min" : "";
+    return { occurredAt: log.occurredAt, title, body: [changes, duration].filter(Boolean).join(" · "), note: detail.note, detail };
   }
   if (log.type === "progress-updated") return {
     occurredAt: log.occurredAt, title: "Progress updated",
