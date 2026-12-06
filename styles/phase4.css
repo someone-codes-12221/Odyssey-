@@ -89,6 +89,7 @@
 .favourite-control-compact > span:first-child { color: #f0a17e; font-size: 19px; }
 .favourite-control-compact .favourite-control-label { display: none; }
 .favourite-control:disabled { opacity: 0.55; cursor: wait; }
+.favourite-indicator { position: absolute; top: 8px; right: 8px; z-index: 2; display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid rgba(238, 233, 220, 0.4); background: rgba(24, 26, 23, 0.88); color: #f0a17e; font-size: 18px; pointer-events: none; }
 .library-filter-extras { display: flex; align-items: center; gap: 12px; }
 .favorites-filter { white-space: nowrap; }
 @media (max-width: 760px) {
