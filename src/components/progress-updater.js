@@ -64,7 +64,7 @@ export function renderProgressUpdater(record) {
   const amountField = amountLabel
     ? progressField("progressAmount", amountLabel, kind === "game" ? "" : 1, amountOptions)
     : "";
-  const durationField = progressField("durationMinutes", "Duration (minutes)", "", { max: 1440 });
+  const durationField = progressField("durationMinutes", "Duration (minutes)", "", { min: 1, max: 1440 });
   const sessions = sessionTypes.map((type) => '<option value="' + type.value + '">' + escapeHTML(type.label) + '</option>').join("");
   return '<section class="experience-section journey-section">' +
     '<div class="experience-section-heading"><p class="eyebrow">B · YOUR JOURNEY</p><h2>Keep your place<span class="accent-period">.</span></h2></div>' +
@@ -100,7 +100,8 @@ export function progressSummary(record) {
   }
   if (kind === "manga") {
     const current = progress.currentChapter ?? 0;
-    return "Chapter " + current + (meta.totalChapters ? " / " + meta.totalChapters + " · " + Math.round(current / meta.totalChapters * 100) + "%" : "");
+    const chapter = "Chapter " + current + (meta.totalChapters ? " / " + meta.totalChapters + " · " + Math.round(current / meta.totalChapters * 100) + "%" : "");
+    return [progress.currentVolume !== undefined ? "Volume " + progress.currentVolume : "", chapter].filter(Boolean).join(" · ");
   }
   if (kind === "game") return (progress.completionPercent ?? 0) + "% · " + (progress.playtimeHours ?? 0) + " hours";
   return "No progress recorded";
