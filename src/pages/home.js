@@ -52,7 +52,7 @@ export function mountHome(root) {
       const progress = root.querySelector("#home-progress");
       const completed = root.querySelector("#home-completed-list");
       recent.innerHTML = data.recentlyAdded.length
-        ? data.recentlyAdded.map((record) => renderMediaCard(record, { compact: true })).join("")
+        ? data.recentlyAdded.map((record) => renderMediaCard(record, { compact: true, showFavouriteToggle: false })).join("")
         : '<p class="home-empty-note">Your first entry will find its place here.</p>';
       progress.innerHTML = data.inProgress.length
         ? data.inProgress.slice(0, 4).map((record) => renderMediaCard(record, { compact: true })).join("")
