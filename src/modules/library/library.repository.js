@@ -42,8 +42,11 @@ export function queryLibraryRecords(options = {}) {
       : stores.mediaItems.getAll();
     return Promise.all([requestPromise(entryRequest), requestPromise(itemRequest)]).then(([entries, mediaItems]) => {
       const query = normalizeTitle(options.query || "");
+      const matchingEntries = options.status && options.status !== "all"
+        ? entries.filter((entry) => entry.status === options.status)
+        : entries;
       const matchingItems = query ? mediaItems.filter((item) => String(item.normalizedTitle || "").includes(query)) : mediaItems;
-      return joinRecords(entries, matchingItems);
+      return joinRecords(matchingEntries, matchingItems);
     });
   });
 }
