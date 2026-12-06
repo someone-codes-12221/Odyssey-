@@ -14,7 +14,10 @@ const SEARCHERS = {
   game: (query, page, signal) => searchRawg(query, page, signal)
 };
 const DETAILS = {
-  tmdb: { movie: getTmdbDetail, tv: getTmdbDetail },
+  tmdb: {
+    movie: (id, signal) => getTmdbDetail("movie", id, signal),
+    tv: (id, signal) => getTmdbDetail("tv", id, signal)
+  },
   anilist: { anime: getAniListDetail, manga: getAniListDetail },
   googlebooks: { book: getGoogleBookDetail },
   rawg: { game: getRawgDetail }
