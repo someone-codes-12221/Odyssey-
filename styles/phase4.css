@@ -56,7 +56,7 @@
 .quick-progress-field textarea:focus-visible { outline: 2px solid var(--orange-dark); outline-offset: 2px; }
 .journal-field textarea::placeholder { color: var(--muted-light); }
 .journal-common-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 17px; padding-top: 17px; border-top: 1px solid var(--line); }
-.journal-common-fields .journal-field:nth-child(2) { grid-column: 1 / -1; }
+.journal-common-fields .journal-field:nth-child(3) { grid-column: 1 / -1; }
 .journal-editor-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; margin-top: 18px; }
 .journal-editor-actions > span { color: var(--olive); font-size: 10px; }
 .journal-editor button:disabled,
@@ -99,7 +99,7 @@
   .journey-summary-grid > div { padding: 10px 0; }
   .journey-summary-grid > div + div { padding-left: 0; border-top: 1px solid var(--line); border-left: 0; }
   .quick-progress-fields, .session-form-grid, .journal-prompt-grid, .journal-common-fields { grid-template-columns: minmax(0, 1fr); }
-  .session-note-field, .journal-common-fields .journal-field:nth-child(2), .personal-notes-block { grid-column: auto; }
+  .session-note-field, .journal-common-fields .journal-field:nth-child(3), .personal-notes-block { grid-column: auto; }
   .quick-progress-panel, .journal-editor { padding: 13px; }
   .quick-progress-actions { align-items: stretch; flex-direction: column; }
   .quick-progress-actions .button { justify-content: center; }
