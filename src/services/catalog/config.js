@@ -3,6 +3,7 @@ const supplied = globalThis.ODYSSEY_CONFIG || {};
 export const CATALOG_CONFIG = Object.freeze({
   supabaseUrl: String(supplied.supabaseUrl || "").replace(/\/$/, ""),
   supabaseAnonKey: String(supplied.supabaseAnonKey || ""),
+  googleBooksApiKey: String(supplied.googleBooksApiKey || ""),
   searchCacheTtl: 24 * 60 * 60 * 1000,
   detailCacheTtl: 7 * 24 * 60 * 60 * 1000,
   searchDebounceMs: 550,

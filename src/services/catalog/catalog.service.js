@@ -19,7 +19,7 @@ const DETAILS = {
   googlebooks: { book: getGoogleBookDetail },
   rawg: { game: getRawgDetail }
 };
-const ALL_KINDS = Object.keys(SEARCHERS);
+const ALL_KINDS = ["movie", "tv", "anime", "book", "manga", "game"];
 
 function cacheKey(parts) {
   return parts.map((part) => encodeURIComponent(String(part ?? ""))).join("|");

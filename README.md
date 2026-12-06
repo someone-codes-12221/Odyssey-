@@ -106,10 +106,11 @@ AniList and Google Books use public read endpoints. TMDB and RAWG need credentia
 
        window.ODYSSEY_CONFIG = Object.freeze({
          supabaseUrl: "https://YOUR_PROJECT_REF.supabase.co",
-         supabaseAnonKey: "YOUR_PUBLIC_ANON_KEY"
+         supabaseAnonKey: "YOUR_PUBLIC_ANON_KEY",
+         googleBooksApiKey: "YOUR_RESTRICTED_GOOGLE_BOOKS_API_KEY"
        });
 
-   These are browser-visible public client settings. Never use a service-role or secret key here.
+   These are browser-visible public client settings. Never use a service-role or secret key here. Google Books requires an API key for these requests; restrict it to the Books API and your GitHub Pages HTTP referrer, because this key is public in the browser.
 3. Set the following secrets in Supabase Edge Function secrets (Dashboard → Edge Functions → Secrets), or locally in the ignored file `supabase/functions/.env`:
 
        TMDB_READ_ACCESS_TOKEN=...
@@ -127,7 +128,7 @@ AniList and Google Books use public read endpoints. TMDB and RAWG need credentia
 
    Function configuration sets `verify_jwt = false` because this static no-login version uses a public app key. Each handler also checks the exact configured Origin and app key. This is a lightweight public-app gate, not account authentication; the public key can be seen by visitors. Monitor usage and provider quotas, and add stronger rate limiting before broader public release.
 
-No real provider credentials or Supabase project values are committed in this repository. When the Supabase URL/key are blank, the UI displays an actionable configuration error for TMDB and RAWG rather than silently failing.
+No real provider credentials or Supabase project values are committed in this repository. When a required setting is blank, the UI displays an actionable configuration error for the relevant provider rather than silently failing.
 
 ### Provider notes and attribution
 
