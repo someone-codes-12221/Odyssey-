@@ -16,11 +16,14 @@ export function renderMediaCard(record, options = {}) {
   const attribution = source?.provider === "rawg" && source.sourceUrl
     ? '<a class="media-card-source" href="' + escapeHTML(source.sourceUrl) + '" target="_blank" rel="noopener noreferrer">SOURCE · RAWG ↗</a>'
     : "";
+  const favouriteMarkup = options.showFavouriteToggle === false
+    ? (entry.isFavorite ? '<span class="favourite-indicator" aria-label="Favourite">★</span>' : "")
+    : renderFavouriteControl(entry, { compact: true });
   return '<div class="media-card-wrap">' +
     '<a class="media-card' + compact + '" href="#/item/' + encodeURIComponent(entry.id) + '">' +
       '<span class="media-card-art">' + cover + '</span>' +
       '<span class="media-card-info"><span class="media-card-meta">' + escapeHTML(type.label) + ' <i>·</i> ' + escapeHTML(status.label) + '</span>' +
       '<strong class="media-card-title">' + escapeHTML(item.title) + '</strong><span class="media-card-foot">' + (item.year ? escapeHTML(item.year) : "ADDED " + escapeHTML(new Date(entry.addedAt).toLocaleDateString())) + rating + '</span></span>' +
-    '</a>' + renderFavouriteControl(entry, { compact: true }) + attribution +
+    '</a>' + favouriteMarkup + attribution +
   '</div>';
 }
