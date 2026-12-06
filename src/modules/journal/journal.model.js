@@ -37,7 +37,16 @@ export function normalizeJournal(source = {}) {
 
 export function getJournalPrompts(kind) {
   const keys = CATEGORY_FIELDS[kind] || CATEGORY_FIELDS.movie;
-  return keys.map((key) => ({ key, ...JOURNAL_FIELDS[key] }));
+  const categoryLabels = {
+    movie: { firstImpressions: "First impression", favouriteMoment: "Favourite scene" },
+    anime: { firstImpressions: "Initial impressions" },
+    book: { firstImpressions: "Initial thoughts" },
+    manga: { firstImpressions: "Initial thoughts" }
+  };
+  return keys.map((key) => ({
+    key, ...JOURNAL_FIELDS[key],
+    label: categoryLabels[kind]?.[key] || JOURNAL_FIELDS[key].label
+  }));
 }
 
 export function getJournalCommonPrompts() {
