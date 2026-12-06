@@ -40,7 +40,7 @@ export function validateProgressPatch(kind, current = {}, patch = {}, metadata =
     if (rule.integer && !Number.isInteger(value)) fieldErrors.push(key + " must be a whole number.");
     if (value < rule.min) fieldErrors.push(key + " cannot be less than " + rule.min + ".");
     if (rule.max !== undefined && value > rule.max) fieldErrors.push(key + " cannot be greater than " + rule.max + ".");
-    if (rule.maxKey && Number.isFinite(Number(metadata[rule.maxKey])) && value > Number(metadata[rule.maxKey])) {
+    if (rule.maxKey && metadata[rule.maxKey] !== null && metadata[rule.maxKey] !== undefined && metadata[rule.maxKey] !== "" && Number.isFinite(Number(metadata[rule.maxKey])) && value > Number(metadata[rule.maxKey])) {
       fieldErrors.push(key + " cannot exceed the known total of " + metadata[rule.maxKey] + ".");
     }
     errors.push(...fieldErrors);
