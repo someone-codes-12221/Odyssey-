@@ -45,9 +45,10 @@ const SESSION_TYPES = Object.freeze({
 });
 
 function validDate(value) {
-  const date = value ? new Date(value) : new Date();
+  if (!value) throw new Error("Choose the date and time this session actually happened.");
+  const date = new Date(value);
   if (Number.isNaN(date.getTime())) throw new Error("Enter a valid session date and time.");
-  if (date.getTime() > Date.now() + 5 * 60 * 1000) throw new Error("A session date cannot be in the future.");
+  if (date.getTime() > Date.now()) throw new Error("A session date cannot be in the future.");
   return date.toISOString();
 }
 
