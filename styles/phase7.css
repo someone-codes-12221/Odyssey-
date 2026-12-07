@@ -448,3 +448,280 @@
   .page-home .dashboard-section--recentlyAdded .dashboard-items:not(.dashboard-items--list) .dashboard-card-recent--lead .media-card-title { font-size: 19px; }
   .editorial-shortcuts a { font-size: 7px; }
 }
+
+
+/* Phase 7 upgrade — scroll-linked composition, layered depth and selected pinned scenes.
+   Native scroll timelines are preferred; the JS fallback updates variables only while scrolling. */
+.page-home.editorial-home {
+  overflow-x: clip;
+}
+.page-home .editorial-hero {
+  min-height: max(106svh, 760px);
+  overflow: visible;
+}
+.page-home .editorial-hero-main {
+  position: sticky;
+  top: clamp(22px, 9svh, 88px);
+  z-index: 2;
+  max-width: min(70%, 980px);
+  align-self: flex-start;
+}
+.page-home .editorial-hero-base {
+  position: relative;
+  z-index: 2;
+  margin-top: clamp(90px, 18svh, 190px);
+}
+.page-home .editorial-compass { z-index: 2; }
+.editorial-hero-art {
+  position: absolute;
+  z-index: 0;
+  top: 13%;
+  right: 1.5%;
+  width: min(43%, 540px);
+  height: clamp(330px, 65svh, 690px);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--paper-deep);
+  opacity: .30;
+  pointer-events: none;
+  isolation: isolate;
+}
+.editorial-hero-art[hidden] { display: none; }
+.editorial-hero-art::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--paper) 0%, transparent 66%);
+  content: "";
+  pointer-events: none;
+}
+.editorial-hero-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transform: scale(1.07);
+}
+
+/* Overlapping paper scenes create a continuous page-to-page transition.
+   Extra bottom padding preserves the full height and keeps the content unclipped. */
+.page-home .dashboard-section {
+  isolation: isolate;
+  margin-bottom: clamp(-48px, -4.5svh, -24px);
+  padding-bottom: calc(clamp(54px, 8vh, 100px) + clamp(24px, 4.5svh, 48px));
+}
+.page-home .dashboard-section:last-child { margin-bottom: 0; }
+.page-home .editorial-scene-inner {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 1120px);
+  min-width: 0;
+  margin-inline: auto;
+}
+.page-home .dashboard-section-heading,
+.page-home .dashboard-items { width: 100%; }
+.page-home .dashboard-section--recentlyAdded,
+.page-home .dashboard-section--collections,
+.page-home .dashboard-section--favourites {
+  min-height: max(104svh, 710px);
+}
+.page-home .dashboard-section--recentlyAdded .dashboard-section-heading,
+.page-home .dashboard-section--collections .dashboard-section-heading {
+  position: sticky;
+  top: clamp(14px, 5svh, 52px);
+  z-index: 5;
+  padding-block: 8px;
+  background: inherit;
+}
+
+/* The cover image is the foreground layer; text and card copy travel at a different rate. */
+.page-home .dashboard-items .media-card-art,
+.page-home .dashboard-items .collection-cover {
+  overflow: hidden;
+}
+.page-home .dashboard-items .media-card-cover,
+.page-home .dashboard-items .collection-cover-image {
+  transform: translate3d(0, 0, 0) scale(1.045);
+  transform-origin: center;
+}
+.page-home .dashboard-section-heading > div,
+.page-home .dashboard-section-meta {
+  transform: translate3d(0, 0, 0);
+}
+.page-home .dashboard-section--recentlyAdded .dashboard-card-recent--lead .media-card-art {
+  position: relative;
+}
+.page-home .dashboard-section--recentlyAdded .dashboard-card-recent--lead .media-card-art::after {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--line-strong);
+  content: "";
+  pointer-events: none;
+}
+.page-home .dashboard-section--collections .collection-cover {
+  position: relative;
+}
+.page-home .dashboard-section--favourites .dashboard-card-favourite .media-card-art::after {
+  transition: opacity 220ms ease;
+}
+.page-home .editorial-closing-scene {
+  position: relative;
+  z-index: 2;
+  min-height: 290px;
+  margin-top: 0;
+  padding-block: clamp(48px, 9vh, 96px);
+}
+
+/* Native CSS view timelines: no scroll event handler or animation loop on supported browsers. */
+@keyframes odyssey-hero-copy-travel {
+  from { transform: translate3d(0, 20px, 0); opacity: 1; }
+  to { transform: translate3d(0, -48px, 0); opacity: .82; }
+}
+@keyframes odyssey-hero-art-travel {
+  from { transform: translate3d(0, 30px, 0) scale(1.04); }
+  to { transform: translate3d(0, -34px, 0) scale(1.12); }
+}
+@keyframes odyssey-compass-travel {
+  from { transform: translate3d(0, 18px, 0) rotate(11deg); }
+  to { transform: translate3d(0, -36px, 0) rotate(-3deg); }
+}
+@keyframes odyssey-heading-travel {
+  from { transform: translate3d(0, 25px, 0); }
+  to { transform: translate3d(0, -24px, 0); }
+}
+@keyframes odyssey-meta-travel {
+  from { transform: translate3d(0, 12px, 0); }
+  to { transform: translate3d(0, -14px, 0); }
+}
+@keyframes odyssey-cover-travel {
+  from { transform: translate3d(0, 22px, 0) scale(1.045); }
+  to { transform: translate3d(0, -22px, 0) scale(1.105); }
+}
+@supports (animation-timeline: view()) {
+  .page-home [data-editorial-scene] {
+    view-timeline-name: --odyssey-scene;
+    view-timeline-axis: block;
+  }
+  .page-home [data-editorial-scene="hero"] .editorial-hero-main {
+    animation: odyssey-hero-copy-travel linear both;
+    animation-timeline: --odyssey-scene;
+    animation-range: entry 0% exit 100%;
+  }
+  .page-home [data-editorial-scene="hero"] .editorial-hero-art img {
+    animation: odyssey-hero-art-travel linear both;
+    animation-timeline: --odyssey-scene;
+    animation-range: entry 0% exit 100%;
+  }
+  .page-home [data-editorial-scene="hero"] .editorial-compass {
+    animation: odyssey-compass-travel linear both;
+    animation-timeline: --odyssey-scene;
+    animation-range: entry 0% exit 100%;
+  }
+  .page-home [data-editorial-scene] .dashboard-section-heading > div {
+    animation: odyssey-heading-travel linear both;
+    animation-timeline: --odyssey-scene;
+    animation-range: entry 0% exit 100%;
+  }
+  .page-home [data-editorial-scene] .dashboard-section-meta {
+    animation: odyssey-meta-travel linear both;
+    animation-timeline: --odyssey-scene;
+    animation-range: entry 0% exit 100%;
+  }
+  .page-home [data-editorial-scene] .media-card-cover,
+  .page-home [data-editorial-scene] .collection-cover-image {
+    animation: odyssey-cover-travel linear both;
+    animation-timeline: --odyssey-scene;
+    animation-range: entry 0% exit 100%;
+  }
+}
+
+/* Fallback for browsers without view timelines: values are updated only on scroll/resize,
+   for the few scenes currently near the viewport. The browser still owns scrolling. */
+.editorial-scroll-fallback [data-editorial-scene="hero"] .editorial-hero-main {
+  transform: translate3d(0, var(--editorial-heading-y, 0px), 0);
+}
+.editorial-scroll-fallback [data-editorial-scene="hero"] .editorial-hero-art img {
+  transform: translate3d(0, var(--editorial-art-y, 0px), 0) scale(var(--editorial-art-scale, 1.055));
+}
+.editorial-scroll-fallback [data-editorial-scene="hero"] .editorial-compass {
+  transform: translate3d(0, var(--editorial-compass-y, 0px), 0) rotate(8deg);
+}
+.editorial-scroll-fallback [data-editorial-scene] .dashboard-section-heading > div {
+  transform: translate3d(0, var(--editorial-heading-y, 0px), 0);
+}
+.editorial-scroll-fallback [data-editorial-scene] .dashboard-section-meta {
+  transform: translate3d(0, var(--editorial-copy-y, 0px), 0);
+}
+.editorial-scroll-fallback [data-editorial-scene] .media-card-cover,
+.editorial-scroll-fallback [data-editorial-scene] .collection-cover-image {
+  transform: translate3d(0, var(--editorial-art-y, 0px), 0) scale(var(--editorial-art-scale, 1.055));
+}
+
+/* Responsive staging: no fixed-height clipping, no horizontal page overflow. */
+@media (max-width: 760px) {
+  .page-home .editorial-hero { min-height: max(102svh, 720px); }
+  .page-home .editorial-hero-main { max-width: 100%; }
+  .editorial-hero-art {
+    top: 31%;
+    right: 0;
+    width: min(53%, 300px);
+    height: clamp(245px, 42svh, 390px);
+    opacity: .22;
+  }
+  .page-home .editorial-hero-base { margin-top: clamp(75px, 12svh, 115px); }
+  .page-home .dashboard-section--recentlyAdded,
+  .page-home .dashboard-section--collections,
+  .page-home .dashboard-section--favourites {
+    min-height: max(96svh, 630px);
+  }
+  .page-home .dashboard-section--recentlyAdded .dashboard-section-heading,
+  .page-home .dashboard-section--collections .dashboard-section-heading {
+    top: 10px;
+  }
+  .page-home .dashboard-section { margin-bottom: -24px; }
+}
+@media (max-width: 540px) {
+  .page-home .editorial-hero { min-height: max(100svh, 700px); }
+  .editorial-hero-art {
+    top: 35%;
+    width: 49%;
+    height: clamp(220px, 36svh, 310px);
+    opacity: .18;
+  }
+  .editorial-hero-art::after {
+    background: linear-gradient(90deg, var(--paper) 0%, transparent 76%);
+  }
+  .page-home .editorial-hero-base { margin-top: 68px; }
+  .page-home .dashboard-section--recentlyAdded,
+  .page-home .dashboard-section--collections,
+  .page-home .dashboard-section--favourites {
+    min-height: max(92svh, 620px);
+  }
+  .page-home .dashboard-section--recentlyAdded .dashboard-section-heading,
+  .page-home .dashboard-section--collections .dashboard-section-heading {
+    top: 4px;
+  }
+  .page-home .editorial-closing-scene { min-height: 220px; }
+}
+
+/* Reduced motion also turns off sticky scene choreography and scroll-linked timelines. */
+@media (prefers-reduced-motion: reduce) {
+  .page-home .editorial-hero-main,
+  .page-home .editorial-hero-art img,
+  .page-home .editorial-compass,
+  .page-home [data-editorial-scene] .dashboard-section-heading > div,
+  .page-home [data-editorial-scene] .dashboard-section-meta,
+  .page-home [data-editorial-scene] .media-card-cover,
+  .page-home [data-editorial-scene] .collection-cover-image {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+  .page-home .dashboard-section--recentlyAdded .dashboard-section-heading,
+  .page-home .dashboard-section--collections .dashboard-section-heading {
+    position: static !important;
+  }
+  .page-home .dashboard-section {
+    margin-bottom: 0;
+  }
+}

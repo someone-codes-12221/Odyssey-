@@ -100,6 +100,12 @@ function renderSectionContent(sectionId, items, layout, editorial) {
   return renderMediaItems(items, layout, sectionId, editorial);
 }
 
+function renderSectionContentMarkup(sectionId, items, layout, editorial) {
+  return '<div class="dashboard-items dashboard-items--' + layout +
+    (sectionId === "collections" ? " dashboard-items--collections" : "") + '">' +
+    renderSectionContent(sectionId, items, layout, editorial) + '</div>';
+}
+
 export function renderDashboardSections(data, preferences, options = {}) {
   const sections = Array.isArray(preferences?.sections) ? preferences.sections : [];
   const visibleSections = sections.filter((section) => section.visible);
@@ -121,15 +127,16 @@ export function renderDashboardSections(data, preferences, options = {}) {
       preference.id === "collections" ? items.length + (items.length === 1 ? " SHELF" : " SHELVES") :
       items.length + (items.length === 1 ? " ENTRY" : " ENTRIES");
     const previewClass = options.preview ? " dashboard-section-preview" : "";
-    return '<section class="dashboard-section dashboard-section--' + definition.id + previewClass +
-      (editorial ? '" data-editorial-scene="' + definition.id : "") + '" data-dashboard-section="' + definition.id + '">' +
-      '<div class="dashboard-section-heading"' + revealAttributes(editorial, "heading") + '><div><p class="eyebrow">' +
-      escapeHTML(definition.eyebrow) + '</p><h2>' + escapeHTML(definition.title) + '<span class="accent-period">.</span></h2>' +
-      '<p class="dashboard-section-description">' + escapeHTML(definition.description) + '</p></div><div class="dashboard-section-meta"><span>' +
-      escapeHTML(countLabel) + '</span>' + (preference.id === "randomDiscovery" ? "" :
+    const sceneAttribute = editorial ? ' data-editorial-scene="' + definition.id + '"' : "";
+    return '<section class="dashboard-section dashboard-section--' + definition.id + previewClass + '"' +
+      sceneAttribute + ' data-dashboard-section="' + definition.id + '">' +
+      '<div class="editorial-scene-inner"><div class="dashboard-section-heading"' + revealAttributes(editorial, "heading") +
+      '><div><p class="eyebrow">' + escapeHTML(definition.eyebrow) + '</p><h2>' + escapeHTML(definition.title) +
+      '<span class="accent-period">.</span></h2><p class="dashboard-section-description">' + escapeHTML(definition.description) +
+      '</p></div><div class="dashboard-section-meta"><span>' + escapeHTML(countLabel) + '</span>' +
+      (preference.id === "randomDiscovery" ? "" :
         '<a class="text-link" href="' + destination + '">' +
         (preference.id === "collections" ? "All collections" : "Open library") + ' ↗</a>') +
-      '</div></div><div class="dashboard-items dashboard-items--' + layout +
-      (preference.id === "collections" ? " dashboard-items--collections" : "") + '">' + content + '</div></section>';
+      '</div></div>' + renderSectionContentMarkup(preference.id, items, layout, editorial) + '</div></section>';
   }).join("");
 }
