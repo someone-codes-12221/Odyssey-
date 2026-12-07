@@ -115,14 +115,13 @@ export function mountCollections(root, params = {}) {
       try {
         const records = await getLibrary({ sort: "title" });
         if (!active) return;
-        const currentIds = collection.entryIds || [];
-        const selected = await openLibraryEntryPicker(records, currentIds);
+        const currentIds = new Set(Array.isArray(collection.entryIds) ? collection.entryIds : []);
+        const selected = await openLibraryEntryPicker(records, Array.from(currentIds));
         if (!selected || !active) return;
-        const selectedSet = new Set(selected);
-        const currentSet = new Set(currentIds);
-        const tasks = [];
-        selected.forEach((entryId) => { if (!currentSet.has(entryId)) tasks.push(addEntryToCollection(collection.id, entryId)); });
-        currentIds.forEach((entryId) => { if (!selectedSet.has(entryId)) tasks.push(removeEntryFromCollection(collection.id, entryId)); });
+        // "Add media" is additive. Existing members are removed only by the explicit Remove action.
+        const tasks = selected
+          .filter((entryId) => !currentIds.has(entryId))
+          .map((entryId) => addEntryToCollection(collection.id, entryId));
         await Promise.all(tasks);
         await loadDetail();
       } catch (error) { window.alert(error.message || "The collection could not be updated."); }
