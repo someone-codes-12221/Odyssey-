@@ -135,13 +135,25 @@ export function getActivityLogsForEntry(entryId) {
   );
 }
 
+// Removing a library entry also removes its ID from every collection in the same
+// IndexedDB transaction. Collection deletion never deletes media records.
 export function removeLibraryRecord(record) {
-  return performTransaction(["mediaItems", "libraryEntries", "activityLogs"], (stores) => {
+  return performTransaction(["mediaItems", "libraryEntries", "activityLogs", "collections"], (stores) => {
     const log = activityRecord(record.entry.id, "deleted", { title: record.mediaItem.title, kind: record.mediaItem.kind });
+    const pruneCollections = requestPromise(stores.collections.getAll()).then((collections) =>
+      Promise.all(collections.filter((collection) =>
+        Array.isArray(collection.entryIds) && collection.entryIds.includes(record.entry.id)
+      ).map((collection) => requestPromise(stores.collections.put({
+        ...collection,
+        entryIds: collection.entryIds.filter((id) => id !== record.entry.id),
+        updatedAt: new Date().toISOString()
+      }))))
+    );
     return Promise.all([
       requestPromise(stores.mediaItems.delete(record.mediaItem.id)),
       requestPromise(stores.libraryEntries.delete(record.entry.id)),
-      requestPromise(stores.activityLogs.add(log))
+      requestPromise(stores.activityLogs.add(log)),
+      pruneCollections
     ]);
   }, "readwrite");
 }

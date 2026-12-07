@@ -19,11 +19,14 @@ export function renderMediaCard(record, options = {}) {
   const favouriteMarkup = options.showFavouriteToggle === false
     ? (entry.isFavorite ? '<span class="favourite-indicator" aria-label="Favourite">★</span>' : "")
     : renderFavouriteControl(entry, { compact: true });
+  const collectionAction = options.showCollectionAction
+    ? '<button class="media-card-collection-action" type="button" data-open-collection-picker="' + escapeHTML(entry.id) + '" aria-label="Add ' + escapeHTML(item.title) + ' to collections">＋ <span>COLLECTION</span></button>'
+    : "";
   return '<div class="media-card-wrap">' +
     '<a class="media-card' + compact + '" href="#/item/' + encodeURIComponent(entry.id) + '">' +
       '<span class="media-card-art">' + cover + '</span>' +
       '<span class="media-card-info"><span class="media-card-meta">' + escapeHTML(type.label) + ' <i>·</i> ' + escapeHTML(status.label) + '</span>' +
       '<strong class="media-card-title">' + escapeHTML(item.title) + '</strong><span class="media-card-foot">' + (item.year ? escapeHTML(item.year) : "ADDED " + escapeHTML(new Date(entry.addedAt).toLocaleDateString())) + rating + '</span></span>' +
-    '</a>' + favouriteMarkup + attribution +
+    '</a>' + favouriteMarkup + collectionAction + attribution +
   '</div>';
 }

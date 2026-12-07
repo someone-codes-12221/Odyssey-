@@ -1,6 +1,8 @@
 import { getLibrary, setLibraryFavorite } from "../modules/library/library.service.js";
 import { onLibraryChanged } from "../modules/library/library.events.js";
+import { getCollections, getCollectionsForEntry, setEntryCollections } from "../modules/collections/collections.service.js";
 import { renderMediaCard } from "../components/media-card.js";
+import { openCollectionPicker } from "../components/collection-picker.js";
 import { MEDIA_TYPES, MEDIA_STATUSES } from "../utils/media.js";
 import { escapeHTML } from "../utils/dom.js";
 
@@ -56,7 +58,7 @@ export function mountLibrary(root) {
         });
         return;
       }
-      results.innerHTML = '<div class="library-card-grid">' + records.map((record) => renderMediaCard(record)).join("") + '</div>';
+      results.innerHTML = '<div class="library-card-grid">' + records.map((record) => renderMediaCard(record, { showCollectionAction: true })).join("") + '</div>';
     } catch (error) {
       if (active) results.innerHTML = '<p class="inline-error" role="alert">The library could not be loaded: ' + escapeHTML(error.message || "Unknown error") + '</p>';
     }
@@ -90,12 +92,27 @@ export function mountLibrary(root) {
   }));
 
   results.addEventListener("click", async (event) => {
-    const button = event.target.closest("[data-favorite-toggle]");
-    if (!button) return;
-    event.preventDefault(); event.stopPropagation(); button.disabled = true;
-    try { await setLibraryFavorite(button.dataset.favoriteToggle, button.getAttribute("aria-pressed") !== "true"); }
-    catch (error) { window.alert(error.message); }
-    finally { button.disabled = false; }
+    const favoriteButton = event.target.closest("[data-favorite-toggle]");
+    if (favoriteButton) {
+      event.preventDefault(); event.stopPropagation(); favoriteButton.disabled = true;
+      try { await setLibraryFavorite(favoriteButton.dataset.favoriteToggle, favoriteButton.getAttribute("aria-pressed") !== "true"); }
+      catch (error) { window.alert(error.message); }
+      finally { favoriteButton.disabled = false; }
+      return;
+    }
+    const collectionButton = event.target.closest("[data-open-collection-picker]");
+    if (!collectionButton) return;
+    event.preventDefault(); event.stopPropagation(); collectionButton.disabled = true;
+    try {
+      const entryId = collectionButton.dataset.openCollectionPicker;
+      const [collections, current] = await Promise.all([getCollections(), getCollectionsForEntry(entryId)]);
+      const selected = await openCollectionPicker(collections, current.map((collection) => collection.id));
+      if (selected) await setEntryCollections(entryId, selected);
+    } catch (error) {
+      window.alert(error.message || "Could not update collections.");
+    } finally {
+      if (collectionButton.isConnected) collectionButton.disabled = false;
+    }
   });
 
   const unsubscribe = onLibraryChanged(load);

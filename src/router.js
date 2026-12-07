@@ -2,7 +2,7 @@ import { renderShell } from "./components/shell.js";
 import { renderHome, mountHome } from "./pages/home.js";
 import { renderLibrary, mountLibrary } from "./pages/library.js";
 import { renderAdd, mountAdd } from "./pages/add.js";
-import { renderCollections } from "./pages/collections.js";
+import { renderCollections, mountCollections } from "./pages/collections.js";
 import { renderInsights } from "./pages/insights.js";
 import { renderItemPage, mountItemPage } from "./pages/item.js";
 import { renderSettings, mountSettings } from "./pages/settings.js";
@@ -12,7 +12,7 @@ const routes = {
   home: { render: renderHome, mount: mountHome },
   library: { render: renderLibrary, mount: mountLibrary },
   add: { render: renderAdd, mount: mountAdd },
-  collections: { render: renderCollections },
+  collections: { render: renderCollections, mount: mountCollections },
   insights: { render: renderInsights },
   settings: { render: renderSettings, mount: mountSettings },
   item: { render: renderItemPage, mount: mountItemPage },
@@ -31,7 +31,7 @@ function readLocation() {
   return {
     name,
     params: {
-      id: name === "item" ? decodeURIComponent(parts[1] || "") : name === "catalogue" ? decodeURIComponent(parts[3] || "") : "",
+      id: ["item", "collections"].includes(name) ? decodeURIComponent(parts[1] || "") : name === "catalogue" ? decodeURIComponent(parts[3] || "") : "",
       provider: name === "catalogue" ? decodeURIComponent(parts[1] || "") : "",
       kind: name === "catalogue" ? decodeURIComponent(parts[2] || "") : (query.get("kind") || "all"),
       editId: query.get("edit") || ""
@@ -62,6 +62,7 @@ function renderCurrentRoute() {
   updateNavigation(location.name);
   const title = location.name === "item" ? "Archive Entry" :
     location.name === "catalogue" ? "Catalogue Detail" :
+    location.name === "collections" && location.params.id ? "Collection" :
     location.name.charAt(0).toUpperCase() + location.name.slice(1);
   document.title = "ODYSSEY — " + title;
   page.focus({ preventScroll: true });

@@ -146,3 +146,15 @@ Settings offers Light Mode, Dark Mode and System Default. The selected value rem
 Your personal media records, library entries, notes, ratings, progress, history and theme preference remain in this browser's IndexedDB. Catalogue responses and search history are cached locally. Catalogue searches send the search text to the selected external provider (or the Supabase proxy); they do not send your personal library, notes, ratings or progress. Clearing site data in the browser can remove this local archive.
 
 ## Phase 4 — The Experience Journal\n\n- Optional category-aware journal prompts, personal review, highlights, favourite creator and private notes on each library entry.\n- Persistent favourites, favourite-only library filtering and favourite-first sorting.\n- Quick category-specific progress updates with known-total validation and explicit completion confirmation.\n- Manually logged experience sessions with optional duration, note and user-selected date/time.\n- A per-entry timeline built from actual stored creation, status, completion, progress, journal, favourite and session events.\n- No generated history, auto-completion from guessed totals, cloud sync or additional navigation tab.\n\n
+
+
+## Phase 5 — Collections & Curated Shelves
+
+- Personal collections with a title, description, optional image URL, and six visual cover themes.
+- Searchable collection dashboard with recently updated, recently created, and alphabetical sorting.
+- Collection detail views with ordered media entries, edit/delete actions, and touch-friendly up/down reordering.
+- Add existing library entries from their detail page, from the library, or from a collection's media picker. One entry can belong to multiple collections without creating duplicate media records.
+- Removing a collection or a membership never deletes the underlying library entry, journal, rating, progress, favourite, or activity history.
+- Deleting a library entry removes its membership IDs from collections in the same local database transaction.
+- Phase 5 reuses the existing IndexedDB `collections` object store. Database version remains 4; no migration, store recreation, cloud accounts, or sync are introduced.
+- The app shell cache is version 9 and includes the new collection modules, components, page route, and stylesheet.

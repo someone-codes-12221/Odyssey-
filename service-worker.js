@@ -1,12 +1,12 @@
 const CACHE_PREFIX = "odyssey-shell-";
-const CACHE_VERSION = "v8";
+const CACHE_VERSION = "v9";
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
 const APP_SHELL = [
   "./index.html", "./manifest.webmanifest",
   "./styles/variables.css", "./styles/base.css", "./styles/layout.css",
   "./styles/components.css", "./styles/pages.css", "./styles/responsive-fixes.css",
-  "./styles/theme.css", "./styles/phase2.css", "./styles/catalog.css", "./styles/phase4.css",
+  "./styles/theme.css", "./styles/phase2.css", "./styles/catalog.css", "./styles/phase4.css", "./styles/phase5.css",
   "./src/app.js", "./src/router.js",
   "./src/core/database.js", "./src/core/storage.js", "./src/core/events.js", "./src/core/theme.js",
   "./src/components/shell.js", "./src/components/empty-state.js",
@@ -16,11 +16,17 @@ const APP_SHELL = [
   "./src/components/media-detail.js", "./src/components/confirmation-dialog.js",
   "./src/components/search-bar.js", "./src/components/search-result.js", "./src/components/search-results.js",
   "./src/components/catalogue-detail.js",
+  "./src/components/collection-card.js", "./src/components/collection-editor.js",
+  "./src/components/collection-picker.js", "./src/components/library-entry-picker.js",
+  "./src/components/collection-detail.js",
   "./src/pages/home.js", "./src/pages/library.js", "./src/pages/add.js",
   "./src/pages/collections.js", "./src/pages/insights.js", "./src/pages/item.js", "./src/pages/settings.js", "./src/pages/catalogue.js",
   "./src/modules/library/library.model.js", "./src/modules/library/library.validation.js",
   "./src/modules/library/library.repository.js", "./src/modules/library/library.service.js",
   "./src/modules/library/library.events.js",
+  "./src/modules/collections/collections.model.js", "./src/modules/collections/collections.validation.js",
+  "./src/modules/collections/collections.repository.js", "./src/modules/collections/collections.service.js",
+  "./src/modules/collections/collections.events.js",
   "./src/modules/journal/journal.model.js", "./src/modules/journal/journal.validation.js", "./src/modules/journal/journal.service.js",
   "./src/modules/progress/progress.validation.js", "./src/modules/progress/progress.service.js",
   "./src/modules/discovery/discovery.controller.js", "./src/modules/discovery/discovery.state.js",

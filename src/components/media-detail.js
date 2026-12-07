@@ -84,6 +84,7 @@ export function renderMediaDetail(record, logs = []) {
     '<section class="experience-section personal-section">' +
       '<div class="experience-section-heading"><p class="eyebrow">E · PERSONAL DETAILS</p><h2>Filed away<span class="accent-period">.</span></h2></div>' +
       '<div class="personal-details-grid"><div><p class="eyebrow">FAVOURITES</p>' + renderFavouriteControl(entry) + '</div>' +
+      '<div><p class="eyebrow">COLLECTIONS</p><button class="button button-outline" type="button" id="add-to-collections">＋ Add to collections</button><p class="control-hint" id="collection-membership-feedback">Keep this entry on one or more curated shelves.</p></div>' +
       '<div><p class="eyebrow">TAGS & HIGHLIGHTS</p><div class="personal-tags">' + (genres + highlights || '<span class="detail-muted">No tags or highlights saved.</span>') + '</div></div>' +
       '<div class="personal-notes-block"><p class="eyebrow">EXISTING PERSONAL NOTES</p><p class="detail-notes">' + escapeHTML(entry.notes || "No personal notes yet.") + '</p></div></div>' +
       '<div class="detail-actions"><a class="button button-dark" href="#/add?edit=' + encodeURIComponent(entry.id) + '">Edit entry <span aria-hidden="true">↗</span></a>' +

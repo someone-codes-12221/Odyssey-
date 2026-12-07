@@ -1,0 +1,20 @@
+import { escapeHTML } from "../utils/dom.js";
+
+export function renderCollectionCover(collection, className = "") {
+  const theme = ["paper", "ember", "moss", "ocean", "plum", "midnight"].includes(collection.theme) ? collection.theme : "paper";
+  const image = collection.coverUrl
+    ? '<img class="collection-cover-image" src="' + escapeHTML(collection.coverUrl) + '" alt="" loading="lazy" referrerpolicy="no-referrer">'
+    : '<span class="collection-cover-symbol" aria-hidden="true">✣</span><span class="collection-cover-orbit" aria-hidden="true"></span>';
+  return '<div class="collection-cover theme-' + theme + ' ' + className + '">' + image +
+    '<span class="collection-cover-kicker">ODYSSEY · CURATED</span><span class="collection-cover-mark" aria-hidden="true">O.</span></div>';
+}
+
+export function renderCollectionCard(collection) {
+  const count = Array.isArray(collection.entryIds) ? collection.entryIds.length : 0;
+  return '<a class="collection-card" href="#/collections/' + encodeURIComponent(collection.id) + '">' +
+    renderCollectionCover(collection) +
+    '<span class="collection-card-copy"><span class="collection-card-meta">' + count + (count === 1 ? " ENTRY" : " ENTRIES") + '</span>' +
+    '<strong>' + escapeHTML(collection.title) + '</strong>' +
+    '<span class="collection-card-description">' + escapeHTML(collection.description || "A collection of things worth keeping.") + '</span>' +
+    '<span class="collection-card-date">UPDATED ' + escapeHTML(collection.updatedAt ? new Date(collection.updatedAt).toLocaleDateString() : "JUST NOW") + '</span></span></a>';
+}

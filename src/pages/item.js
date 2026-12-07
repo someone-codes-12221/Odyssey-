@@ -4,6 +4,8 @@ import {
 } from "../modules/library/library.service.js";
 import { saveJournal } from "../modules/journal/journal.service.js";
 import { updateProgress, logExperienceSession } from "../modules/progress/progress.service.js";
+import { getCollections, getCollectionsForEntry, setEntryCollections } from "../modules/collections/collections.service.js";
+import { openCollectionPicker } from "../components/collection-picker.js";
 import { renderMediaDetail } from "../components/media-detail.js";
 import { confirmAction } from "../components/confirmation-dialog.js";
 import { escapeHTML } from "../utils/dom.js";
@@ -90,6 +92,23 @@ export function mountItemPage(root, params = {}) {
           window.alert(error.message);
         }
       });
+    });
+
+    root.querySelector("#add-to-collections")?.addEventListener("click", async (event) => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      try {
+        const [collections, current] = await Promise.all([getCollections(), getCollectionsForEntry(params.id)]);
+        const selected = await openCollectionPicker(collections, current.map((collection) => collection.id));
+        if (selected) {
+          await setEntryCollections(params.id, selected);
+          showFeedback("#collection-membership-feedback", "Collection shelves updated.");
+        }
+      } catch (error) {
+        showFeedback("#collection-membership-feedback", error.message || "Could not update collections.");
+      } finally {
+        if (button.isConnected) button.disabled = false;
+      }
     });
 
     root.querySelector("#journal-editor-form")?.addEventListener("submit", async (event) => {
