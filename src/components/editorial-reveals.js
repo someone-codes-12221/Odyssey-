@@ -1,48 +1,76 @@
 export function createEditorialRevealController(root) {
   if (!root) return { refresh() {}, destroy() {} };
 
-  let observer = null;
+  const view = root.ownerDocument?.defaultView || window;
+  const reducedMotion = view.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  let scenes = [];
+  let frame = 0;
   let destroyed = false;
 
-  const revealAll = () => {
-    root.querySelectorAll("[data-editorial-reveal]").forEach((element) => {
-      element.classList.add("is-revealed");
+  const clamp = (value) => Math.min(1, Math.max(0, value));
+
+  const collect = () => {
+    scenes = [...root.querySelectorAll(
+      ".odyssey-opening, .odyssey-chapter[data-scroll-scene], .odyssey-ending"
+    )];
+  };
+
+  const render = () => {
+    frame = 0;
+    if (destroyed || reducedMotion) return;
+    const viewportHeight = Math.max(1, view.innerHeight || 1);
+
+    scenes.forEach((scene) => {
+      const rect = scene.getBoundingClientRect();
+      let progress;
+
+      if (scene.dataset.scrollPinned === "true") {
+        const stage = scene.querySelector(".odyssey-chapter-content");
+        const stageHeight = stage?.getBoundingClientRect().height || viewportHeight;
+        const scrollRange = Math.max(1, rect.height - stageHeight);
+        progress = clamp(-rect.top / scrollRange);
+      } else {
+        progress = clamp((viewportHeight - rect.top) / (viewportHeight + rect.height));
+      }
+
+      scene.style.setProperty("--odyssey-progress", progress.toFixed(4));
     });
   };
 
-  const observe = () => {
-    observer?.disconnect();
-    observer = null;
-    if (destroyed) return;
-
-    const targets = [...root.querySelectorAll("[data-editorial-reveal]:not(.is-revealed)")];
-    if (!targets.length) return;
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ||
-        typeof window.IntersectionObserver !== "function") {
-      revealAll();
-      return;
-    }
-
-    observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add("is-revealed");
-        observer?.unobserve(entry.target);
-      });
-    }, { root: null, rootMargin: "0px 0px -6% 0px", threshold: 0.08 });
-
-    targets.forEach((target) => observer.observe(target));
+  const schedule = () => {
+    if (destroyed || reducedMotion || frame) return;
+    frame = view.requestAnimationFrame(render);
   };
 
-  observe();
+  const onVisibilityChange = () => {
+    if (root.ownerDocument?.visibilityState === "visible") schedule();
+  };
+
+  collect();
+  if (reducedMotion) {
+    scenes.forEach((scene) => scene.style.setProperty("--odyssey-progress", "0.5"));
+  } else {
+    view.addEventListener("scroll", schedule, { passive: true });
+    view.addEventListener("resize", schedule, { passive: true });
+    root.ownerDocument?.addEventListener("visibilitychange", onVisibilityChange);
+    schedule();
+  }
+
   return {
     refresh() {
-      if (!destroyed) observe();
+      if (destroyed) return;
+      collect();
+      schedule();
     },
     destroy() {
       destroyed = true;
-      observer?.disconnect();
-      observer = null;
+      view.removeEventListener("scroll", schedule);
+      view.removeEventListener("resize", schedule);
+      root.ownerDocument?.removeEventListener("visibilitychange", onVisibilityChange);
+      if (frame) view.cancelAnimationFrame(frame);
+      frame = 0;
+      scenes.forEach((scene) => scene.style.removeProperty("--odyssey-progress"));
+      scenes = [];
     }
   };
 }
