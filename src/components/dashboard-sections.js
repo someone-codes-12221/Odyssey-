@@ -5,16 +5,6 @@ import { escapeHTML } from "../utils/dom.js";
 
 const definitions = new Map(DASHBOARD_SECTIONS.map((section) => [section.id, section]));
 
-function safeArtworkURL(value) {
-  if (!value) return "";
-  try {
-    const url = new URL(String(value), window.location.href);
-    return url.protocol === "https:" || url.protocol === "http:" ? url.href : "";
-  } catch {
-    return "";
-  }
-}
-
 function relativeDate(value) {
   if (!value) return "RECENTLY";
   const timestamp = new Date(value).getTime();
@@ -67,14 +57,12 @@ function renderMediaItems(records, layout, sectionId) {
   const compact = layout === "list";
   return records.map((record) => {
     const classNames = ["dashboard-card", "dashboard-card--" + sectionId];
-    const label = sectionId === "favourites" ? "A PERSONAL FAVOURITE" : "";
     return renderMediaCard(record, {
       compact,
       showFavouriteToggle: false,
       showCollectionAction: false,
       wrapperClass: classNames.join(" "),
-      editorialMeta: editorialDetails(record, sectionId),
-      editorialLabel: label
+      editorialMeta: editorialDetails(record, sectionId)
     });
   }).join("");
 }
