@@ -11,10 +11,12 @@ export function renderCollectionCover(collection, className = "") {
 
 export function renderCollectionCard(collection) {
   const count = Array.isArray(collection.entryIds) ? collection.entryIds.length : 0;
+  const created = collection.createdAt ? new Date(collection.createdAt).toLocaleDateString() : "—";
+  const updated = collection.updatedAt ? new Date(collection.updatedAt).toLocaleDateString() : "—";
   return '<a class="collection-card" href="#/collections/' + encodeURIComponent(collection.id) + '">' +
     renderCollectionCover(collection) +
     '<span class="collection-card-copy"><span class="collection-card-meta">' + count + (count === 1 ? " ENTRY" : " ENTRIES") + '</span>' +
     '<strong>' + escapeHTML(collection.title) + '</strong>' +
     '<span class="collection-card-description">' + escapeHTML(collection.description || "A collection of things worth keeping.") + '</span>' +
-    '<span class="collection-card-date">UPDATED ' + escapeHTML(collection.updatedAt ? new Date(collection.updatedAt).toLocaleDateString() : "JUST NOW") + '</span></span></a>';
+    '<span class="collection-card-date">CREATED ' + escapeHTML(created) + ' · UPDATED ' + escapeHTML(updated) + '</span></span></a>';
 }
