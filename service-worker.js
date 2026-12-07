@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "odyssey-shell-";
-const CACHE_VERSION = "v10";
+const CACHE_VERSION = "v11";
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
 const APP_SHELL = [
@@ -7,6 +7,7 @@ const APP_SHELL = [
   "./styles/variables.css", "./styles/base.css", "./styles/layout.css",
   "./styles/components.css", "./styles/pages.css", "./styles/responsive-fixes.css",
   "./styles/theme.css", "./styles/phase2.css", "./styles/catalog.css", "./styles/phase4.css", "./styles/phase5.css",
+  "./styles/phase6.css", "./styles/phase7.css",
   "./src/app.js", "./src/router.js",
   "./src/core/database.js", "./src/core/storage.js", "./src/core/events.js", "./src/core/theme.js",
   "./src/components/shell.js", "./src/components/empty-state.js",
@@ -19,6 +20,7 @@ const APP_SHELL = [
   "./src/components/collection-card.js", "./src/components/collection-editor.js",
   "./src/components/collection-picker.js", "./src/components/library-entry-picker.js",
   "./src/components/collection-detail.js",
+  "./src/components/dashboard-sections.js", "./src/components/editorial-reveals.js",
   "./src/pages/home.js", "./src/pages/library.js", "./src/pages/add.js",
   "./src/pages/collections.js", "./src/pages/insights.js", "./src/pages/item.js", "./src/pages/settings.js", "./src/pages/catalogue.js",
   "./src/modules/library/library.model.js", "./src/modules/library/library.validation.js",
@@ -27,6 +29,8 @@ const APP_SHELL = [
   "./src/modules/collections/collections.model.js", "./src/modules/collections/collections.validation.js",
   "./src/modules/collections/collections.repository.js", "./src/modules/collections/collections.service.js",
   "./src/modules/collections/collections.events.js",
+  "./src/modules/dashboard/dashboard.model.js", "./src/modules/dashboard/dashboard.repository.js",
+  "./src/modules/dashboard/dashboard.service.js",
   "./src/modules/journal/journal.model.js", "./src/modules/journal/journal.validation.js", "./src/modules/journal/journal.service.js",
   "./src/modules/progress/progress.validation.js", "./src/modules/progress/progress.service.js",
   "./src/modules/discovery/discovery.controller.js", "./src/modules/discovery/discovery.state.js",
