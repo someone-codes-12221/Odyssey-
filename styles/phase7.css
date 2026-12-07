@@ -480,6 +480,15 @@
   .odyssey-ending h2 {
     transform: none !important;
   }
+  .page-home .odyssey-chapter[data-scroll-pinned="true"] {
+    min-height: 0;
+  }
+  .page-home .odyssey-chapter[data-scroll-pinned="true"] .odyssey-chapter-content {
+    position: static;
+    height: auto;
+    min-height: 0;
+    padding-block: 48px;
+  }
   .odyssey-enter-link span { transition: none !important; }
 }
 
