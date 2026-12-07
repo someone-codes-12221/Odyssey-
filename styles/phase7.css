@@ -1,5 +1,6 @@
-/* ODYSSEY Phase 7 — continuous archive journey.
-   All surfaces and accents inherit the existing light/dark theme tokens. */
+/* ODYSSEY Phase 7 — scroll-led archive.
+   Every scene shares the same page surface. Scroll progress moves the content itself. */
+
 .page-home.odyssey-home {
   width: min(100%, 1360px);
   margin-inline: auto;
@@ -7,30 +8,32 @@
   isolation: isolate;
 }
 
-/* Opening scene */
+/* Opening composition */
 .odyssey-opening {
+  --odyssey-progress: .5;
   position: relative;
   display: flex;
-  min-height: max(760px, calc(100svh - 74px));
+  min-height: max(720px, calc(100svh - 74px));
   flex-direction: column;
   justify-content: space-between;
   isolation: isolate;
-  padding: clamp(54px, 8vh, 96px) 0 25px;
-  border-bottom: 1px solid var(--line-strong);
+  padding: clamp(48px, 7vh, 82px) 0 25px;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
 }
 .odyssey-opening::before {
   position: absolute;
   z-index: -1;
   inset: 0;
-  background:
-    radial-gradient(ellipse at 76% 44%, var(--paper-deep) 0, transparent 43%),
-    linear-gradient(115deg, transparent 48%, var(--paper-light) 100%);
+  background: radial-gradient(ellipse at 76% 44%, var(--paper-deep) 0, transparent 43%);
   content: "";
+  opacity: .54;
 }
 .odyssey-opening-copy {
   position: relative;
   z-index: 3;
   width: min(64%, 760px);
+  transform: translate3d(0, calc((.5 - var(--odyssey-progress)) * 26px), 0);
 }
 .odyssey-kicker {
   display: flex;
@@ -79,13 +82,7 @@
 .odyssey-enter-link span {
   color: var(--orange-dark);
   font-size: 19px;
-  transition: transform 220ms ease;
 }
-@media (hover:hover) and (pointer:fine) {
-  .odyssey-enter-link:hover span { transform: translate(4px, 4px); }
-}
-
-/* The artwork is assembled from covers already in the user's archive. */
 .odyssey-opening-art {
   position: absolute;
   z-index: 1;
@@ -95,6 +92,8 @@
   height: 83%;
   pointer-events: none;
   perspective: 1100px;
+  transform: translate3d(0, calc((.5 - var(--odyssey-progress)) * -54px), 0)
+    scale(calc(.94 + var(--odyssey-progress) * .12));
   transform-style: preserve-3d;
 }
 .odyssey-opening-art::before {
@@ -111,10 +110,7 @@
   border: 1px solid var(--line-strong);
   border-radius: 50%;
 }
-.odyssey-art-orbit--outer {
-  inset: 1% 2% 0 8%;
-  transform: rotate(21deg);
-}
+.odyssey-art-orbit--outer { inset: 1% 2% 0 8%; transform: rotate(21deg); }
 .odyssey-art-orbit--inner {
   inset: 15% 13% 13% 19%;
   border-style: dashed;
@@ -148,38 +144,18 @@
   overflow: hidden;
   border: 1px solid var(--line-strong);
   background: var(--paper-deep);
-  box-shadow: 0 24px 65px var(--sheet-shadow);
+  box-shadow: 0 18px 42px var(--sheet-shadow);
   transform-style: preserve-3d;
 }
-.odyssey-opening-fragment img,
-.odyssey-scene-fragment img {
+.odyssey-opening-fragment img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.odyssey-opening-fragment--1 {
-  top: 10%;
-  left: 12%;
-  width: 34%;
-  height: 72%;
-  rotate: -8deg;
-}
-.odyssey-opening-fragment--2 {
-  top: 19%;
-  left: 43%;
-  width: 31%;
-  height: 68%;
-  rotate: 7deg;
-}
-.odyssey-opening-fragment--3 {
-  top: 1%;
-  right: 4%;
-  width: 22%;
-  height: 53%;
-  rotate: 13deg;
-  opacity: .92;
-}
+.odyssey-opening-fragment--1 { top: 10%; left: 12%; width: 34%; height: 72%; rotate: -8deg; }
+.odyssey-opening-fragment--2 { top: 19%; left: 43%; width: 31%; height: 68%; rotate: 7deg; }
+.odyssey-opening-fragment--3 { top: 1%; right: 4%; width: 22%; height: 53%; rotate: 13deg; opacity: .92; }
 .odyssey-opening-bottom {
   position: relative;
   z-index: 3;
@@ -188,6 +164,7 @@
   align-items: end;
   gap: clamp(24px, 5vw, 72px);
   margin-top: clamp(90px, 15vh, 160px);
+  transform: translate3d(0, calc((.5 - var(--odyssey-progress)) * 15px), 0);
 }
 .odyssey-stats {
   display: grid;
@@ -215,11 +192,7 @@
   font-weight: 800;
   letter-spacing: .13em;
 }
-.odyssey-shortcuts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 7px;
-}
+.odyssey-shortcuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
 .odyssey-shortcuts a {
   display: flex;
   min-height: 42px;
@@ -228,19 +201,17 @@
   gap: 8px;
   padding: 0 11px;
   border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--paper) 82%, transparent);
+  background: transparent;
   color: var(--muted);
   font-size: 9px;
   font-weight: 700;
-  transition: border-color 180ms ease, color 180ms ease, background 180ms ease;
+  transition: border-color 180ms ease, color 180ms ease;
 }
 .odyssey-shortcuts a span { color: var(--orange-dark); font-size: 14px; }
 @media (hover:hover) and (pointer:fine) {
-  .odyssey-shortcuts a:hover {
-    border-color: var(--orange-dark);
-    background: var(--paper-light);
-    color: var(--ink);
-  }
+  .odyssey-enter-link span { transition: transform 220ms ease; }
+  .odyssey-enter-link:hover span { transform: translate(4px, 4px); }
+  .odyssey-shortcuts a:hover { border-color: var(--orange-dark); color: var(--ink); }
 }
 .odyssey-coordinate {
   position: absolute;
@@ -255,115 +226,41 @@
 }
 .odyssey-coordinate i { color: var(--orange-dark); font-style: normal; }
 
-/* Each visible dashboard preference becomes a chapter in the journey. */
+/* Dashboard scenes are one continuous canvas, not alternating cards or panels. */
 .odyssey-journey { display: block; }
 .page-home .odyssey-chapter {
+  --odyssey-progress: .5;
   position: relative;
-  display: flex;
   min-width: 0;
-  min-height: clamp(690px, 112svh, 1180px);
-  flex-direction: column;
-  justify-content: center;
-  margin-inline: calc(-1 * var(--gutter));
-  padding: clamp(76px, 11vh, 132px) var(--gutter) clamp(82px, 12vh, 142px);
-  border-bottom: 1px solid var(--line);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--paper);
   isolation: isolate;
-  scroll-margin-top: 20px;
 }
-.page-home .odyssey-chapter:nth-child(even) { background: var(--paper-light); }
-.page-home .odyssey-chapter::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: linear-gradient(110deg, var(--paper) 0%, transparent 75%);
-  content: "";
-  opacity: .75;
-  pointer-events: none;
+.page-home .odyssey-chapter[data-scroll-pinned="true"] {
+  min-height: 154svh;
 }
-.page-home .odyssey-chapter:nth-child(even)::before {
-  background: linear-gradient(110deg, var(--paper-light) 0%, transparent 75%);
+.page-home .odyssey-chapter[data-scroll-pinned="false"] {
+  min-height: 0;
+  padding-block: clamp(46px, 7vh, 82px);
+  border-bottom: 1px solid var(--line);
 }
 .odyssey-chapter-content {
-  position: relative;
-  z-index: 2;
   width: min(100%, 1120px);
   min-width: 0;
   margin-inline: auto;
+  padding-inline: var(--gutter);
 }
-.odyssey-scene-art {
-  position: absolute;
-  z-index: 0;
-  top: 7%;
-  right: -1%;
-  width: min(68%, 850px);
-  height: 83%;
-  overflow: hidden;
-  pointer-events: none;
-  perspective: 1000px;
-}
-.odyssey-scene-orbit {
-  position: absolute;
-  display: block;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-}
-.odyssey-scene-orbit--one {
-  inset: 4% 3% 2% 9%;
-  transform: rotate(27deg);
-}
-.odyssey-scene-orbit--two {
-  inset: 16% 16% 13% 19%;
-  border-style: dashed;
-  opacity: .65;
-  transform: rotate(-18deg);
-}
-.odyssey-scene-glyph {
-  position: absolute;
-  top: 41%;
-  left: 43%;
-  color: var(--orange-dark);
-  font-size: clamp(34px, 5vw, 65px);
-  opacity: .4;
-}
-.odyssey-scene-fragment {
-  position: absolute;
-  display: block;
-  overflow: hidden;
-  border: 1px solid var(--line-strong);
-  background: var(--paper-deep);
-  box-shadow: 0 22px 55px var(--sheet-shadow);
-}
-.odyssey-scene-fragment--1 {
-  top: 13%;
-  left: 13%;
-  width: 30%;
-  height: 66%;
-  rotate: -9deg;
-}
-.odyssey-scene-fragment--2 {
-  top: 19%;
-  left: 43%;
-  width: 27%;
-  height: 59%;
-  rotate: 8deg;
-}
-.odyssey-scene-fragment--3 {
-  top: 2%;
-  right: 5%;
-  width: 19%;
-  height: 47%;
-  rotate: 13deg;
-  opacity: .86;
-}
-.odyssey-chapter-index {
-  position: absolute;
-  right: var(--gutter);
-  bottom: 26px;
-  z-index: 2;
-  color: var(--muted-light);
-  font-size: 7px;
-  font-weight: 800;
-  letter-spacing: .17em;
+.odyssey-chapter[data-scroll-pinned="true"] .odyssey-chapter-content {
+  position: sticky;
+  top: 0;
+  display: flex;
+  min-height: 100svh;
+  height: 100svh;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: clamp(62px, 8vh, 94px);
 }
 .page-home .dashboard-section-heading {
   display: flex;
@@ -371,7 +268,9 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 20px;
-  margin: 0 auto 31px;
+  margin: 0 auto 27px;
+  transform: translate3d(calc((.5 - var(--odyssey-progress)) * 58px),
+    calc((.5 - var(--odyssey-progress)) * 13px), 0);
 }
 .page-home .dashboard-section-heading > div:first-child { max-width: 560px; }
 .page-home .dashboard-section-heading .eyebrow {
@@ -381,7 +280,7 @@
 }
 .page-home .dashboard-section-heading h2 {
   margin: 12px 0 0;
-  font: 400 clamp(46px, 7vw, 88px)/.9 var(--serif);
+  font: 400 clamp(42px, 6.4vw, 78px)/.9 var(--serif);
   letter-spacing: -.075em;
   text-wrap: balance;
 }
@@ -408,7 +307,34 @@
   white-space: nowrap;
 }
 .page-home .dashboard-section-meta .text-link { min-height: 37px; font-size: 9px; }
-.page-home .dashboard-items { width: 100%; min-width: 0; margin-inline: auto; }
+.page-home .dashboard-items {
+  width: 100%;
+  min-width: 0;
+  margin-inline: auto;
+  transform: translate3d(calc((var(--odyssey-progress) - .5) * -34px),
+    calc((.5 - var(--odyssey-progress)) * -12px), 0);
+}
+.page-home .dashboard-items > :nth-child(1) { --scene-order: 0; }
+.page-home .dashboard-items > :nth-child(2) { --scene-order: 1; }
+.page-home .dashboard-items > :nth-child(3) { --scene-order: 2; }
+.page-home .dashboard-items > :nth-child(4) { --scene-order: 3; }
+.page-home .dashboard-items > :nth-child(5) { --scene-order: 4; }
+.page-home .dashboard-items > :nth-child(6) { --scene-order: 5; }
+.page-home .dashboard-items > :nth-child(7) { --scene-order: 6; }
+.page-home .dashboard-items > :nth-child(8) { --scene-order: 7; }
+.page-home .dashboard-items > .media-card-wrap,
+.page-home .dashboard-items > .collection-card,
+.page-home .dashboard-items > .dashboard-empty {
+  transform: translate3d(
+    calc((.5 - var(--odyssey-progress)) * (18px + var(--scene-order, 0) * 8px)),
+    calc((.5 - var(--odyssey-progress)) * (26px + var(--scene-order, 0) * 7px)), 0
+  ) scale(calc(.97 + var(--odyssey-progress) * .03));
+}
+.page-home .media-card-cover,
+.page-home .collection-cover img {
+  transform: scale(calc(1.06 - var(--odyssey-progress) * .06));
+  transform-origin: center;
+}
 .page-home .dashboard-items--shelf {
   gap: clamp(12px, 2vw, 22px);
   padding: 4px 2px 18px;
@@ -420,44 +346,23 @@
 .page-home .dashboard-items--list > .media-card-wrap { border-bottom: 1px solid var(--line); }
 .page-home .dashboard-empty {
   width: 100%;
-  min-height: 120px;
+  min-height: 112px;
   margin: 0;
-  padding: 25px 0;
-  border-top: 1px solid var(--line-strong);
+  padding: 22px 0;
+  border-top: 1px solid var(--line);
   background: transparent;
 }
 .page-home .dashboard-empty > span {
   width: 45px;
   height: 45px;
   border-color: var(--line-strong);
+  transition: transform 0s;
+  transform: rotate(calc((.5 - var(--odyssey-progress)) * 110deg))
+    scale(calc(.82 + var(--odyssey-progress) * .24));
 }
 .page-home .dashboard-empty p { font-size: 11px; }
 
-/* Lead pieces give the first chapter a strong entry point without changing saved layouts. */
-.page-home .dashboard-section--recentlyAdded .dashboard-items--shelf > .dashboard-card-recent--lead {
-  flex-basis: clamp(300px, 43%, 520px);
-}
-.page-home .dashboard-section--recentlyAdded .dashboard-card-recent--lead .media-card {
-  display: grid;
-  min-height: 245px;
-  grid-template-columns: minmax(110px, .78fr) minmax(130px, 1fr);
-  border: 1px solid var(--line-strong);
-  background: var(--paper);
-}
-.page-home .dashboard-section--recentlyAdded .dashboard-card-recent--lead .media-card-art {
-  min-height: 245px;
-  aspect-ratio: auto;
-}
-.page-home .dashboard-section--recentlyAdded .dashboard-card-recent--lead .media-card-info {
-  align-self: center;
-  justify-content: center;
-  padding: clamp(13px, 2.5vw, 26px);
-}
-.page-home .dashboard-section--recentlyAdded .dashboard-card-recent--lead .media-card-title {
-  font-size: clamp(22px, 3vw, 36px);
-  line-height: 1.03;
-  white-space: normal;
-}
+/* The same card sizing is used throughout. No oversized lead card or alternating treatment. */
 .page-home .media-card-editorial-meta {
   display: block;
   margin: 3px 0 5px;
@@ -482,42 +387,12 @@
 }
 .page-home .dashboard-items--collections .collection-card-description { font-size: 10px; }
 .page-home .dashboard-items--collections .collection-card-date { font-size: 7px; }
-.page-home .dashboard-section--favourites .dashboard-items--grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.page-home .dashboard-card-favourite .media-card-art {
-  aspect-ratio: 4 / 4.8;
-  border: 1px solid var(--line);
-}
-.page-home .dashboard-card-favourite .media-card-art::after {
-  position: absolute;
-  inset: 9px;
-  border: 1px solid var(--line-strong);
-  content: "";
-  pointer-events: none;
-}
-.page-home .media-card-editorial-flag {
-  position: absolute;
-  right: 11px;
-  bottom: 11px;
-  z-index: 2;
-  padding: 6px 8px;
-  background: var(--ink);
-  color: var(--paper);
-  font-size: 6px;
-  font-weight: 800;
-  letter-spacing: .12em;
-}
-.page-home .dashboard-section--recentlyCompleted .dashboard-section-heading h2 { font-style: italic; }
-.page-home .dashboard-section--wantToExperience .dashboard-items--grid { counter-reset: planned-entry; }
-.page-home .dashboard-card--wantToExperience { counter-increment: planned-entry; }
-.page-home .dashboard-card--wantToExperience::before {
-  display: block;
-  margin-bottom: 7px;
-  color: var(--orange-dark);
-  content: "0" counter(planned-entry);
-  font: 400 15px/1 var(--serif);
-}
-.page-home .dashboard-section--recentlyUpdated .media-card-compact .media-card-title {
-  font: 400 clamp(19px, 2.5vw, 26px)/1.1 var(--serif);
+.page-home .dashboard-items--collections.dashboard-items--grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.page-home .dashboard-items--collections.dashboard-items--list .collection-card {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
 }
 .page-home .dashboard-section--randomDiscovery .dashboard-random-pick {
   display: grid;
@@ -534,41 +409,42 @@
   justify-self: start;
   padding-inline: 16px;
   border-color: var(--line-strong);
-  background: var(--paper);
+  background: transparent;
   font-size: 9px;
 }
 
-/* A quieter landing after the final chapter. */
+/* Quiet ending on the same page surface. */
 .odyssey-ending {
+  --odyssey-progress: .5;
   position: relative;
   display: flex;
-  min-height: min(760px, 92svh);
+  min-height: min(660px, 88svh);
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
   margin-inline: calc(-1 * var(--gutter));
-  padding: clamp(70px, 12vh, 140px) var(--gutter);
-  border-top: 1px solid var(--line-strong);
-  background:
-    radial-gradient(ellipse at 78% 50%, var(--paper-deep) 0, transparent 38%),
-    var(--paper);
+  padding: clamp(64px, 10vh, 112px) var(--gutter);
+  border-top: 1px solid var(--line);
+  background: var(--paper);
 }
 .odyssey-ending-mark {
   display: grid;
   width: 58px;
   aspect-ratio: 1;
   place-items: center;
-  margin-bottom: 35px;
+  margin-bottom: 30px;
   border: 1px solid var(--line-strong);
   border-radius: 50%;
   color: var(--orange-dark);
   font-size: 23px;
+  transform: rotate(calc((.5 - var(--odyssey-progress)) * 90deg));
 }
 .odyssey-ending > .eyebrow { font-size: 8px; letter-spacing: .2em; }
 .odyssey-ending h2 {
-  margin: 25px 0 0;
-  font: 400 clamp(68px, 10vw, 130px)/.82 var(--serif);
+  margin: 22px 0 0;
+  font: 400 clamp(64px, 9vw, 116px)/.84 var(--serif);
   letter-spacing: -.09em;
+  transform: translate3d(0, calc((.5 - var(--odyssey-progress)) * 28px), 0);
 }
 .odyssey-ending-copy {
   max-width: 360px;
@@ -587,63 +463,30 @@
   letter-spacing: .15em;
 }
 
-/* Small reveals are secondary; scroll itself drives the larger artwork movement. */
-[data-editorial-reveal] {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-  transition: opacity 500ms ease, transform 650ms cubic-bezier(.2,.65,.25,1);
-  transition-delay: var(--editorial-delay, 0ms);
-}
-[data-editorial-reveal]:not(.is-revealed) {
-  opacity: .84;
-  transform: translate3d(0, 14px, 0);
-}
-@keyframes odyssey-art-journey {
-  from { translate: 0 9%; scale: .88; }
-  to { translate: 0 -9%; scale: 1.12; }
-}
-@keyframes odyssey-scene-copy {
-  from { translate: 0 24px; }
-  to { translate: 0 -20px; }
-}
-@supports (animation-timeline: view()) {
-  .page-home [data-journey-scene] {
-    view-timeline-name: --odyssey-scene;
-    view-timeline-axis: block;
-  }
-  .odyssey-opening-art,
-  .odyssey-scene-art {
-    animation: odyssey-art-journey linear both;
-    animation-timeline: --odyssey-scene;
-    animation-range: entry 0% exit 100%;
-  }
-  .odyssey-chapter-content {
-    animation: odyssey-scene-copy linear both;
-    animation-timeline: --odyssey-scene;
-    animation-range: entry 0% exit 100%;
-  }
-}
+/* Motion is tied to scroll position; nothing loops by itself. */
 @media (prefers-reduced-motion: reduce) {
-  [data-editorial-reveal],
-  [data-editorial-reveal]:not(.is-revealed) {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
-  }
+  .odyssey-opening-copy,
   .odyssey-opening-art,
-  .odyssey-scene-art,
-  .odyssey-chapter-content {
-    animation: none !important;
-    translate: none !important;
-    scale: none !important;
+  .odyssey-opening-bottom,
+  .page-home .dashboard-section-heading,
+  .page-home .dashboard-items,
+  .page-home .dashboard-items > .media-card-wrap,
+  .page-home .dashboard-items > .collection-card,
+  .page-home .dashboard-items > .dashboard-empty,
+  .page-home .media-card-cover,
+  .page-home .collection-cover img,
+  .page-home .dashboard-empty > span,
+  .odyssey-ending-mark,
+  .odyssey-ending h2 {
+    transform: none !important;
   }
   .odyssey-enter-link span { transition: none !important; }
 }
 
-/* Tablet and phone choreography: artwork becomes a background layer, never a blocker. */
+/* Tablet and Android layouts */
 @media (max-width: 760px) {
   .odyssey-opening {
-    min-height: max(770px, calc(100svh - 64px));
+    min-height: max(700px, calc(100svh - 64px));
     padding-top: 54px;
   }
   .odyssey-opening-copy { width: 78%; }
@@ -661,19 +504,19 @@
     margin-top: 85px;
   }
   .odyssey-shortcuts { max-width: 520px; }
-  .page-home .odyssey-chapter {
-    min-height: max(690px, 105svh);
-    padding-block: 85px 100px;
+  .page-home .odyssey-chapter[data-scroll-pinned="true"] { min-height: 150svh; }
+  .page-home .odyssey-chapter[data-scroll-pinned="true"] .odyssey-chapter-content {
+    height: calc(100svh - var(--nav-height, 66px) - env(safe-area-inset-bottom));
+    min-height: 570px;
+    padding-block: 48px 24px;
   }
-  .odyssey-scene-art { top: 5%; right: -18%; width: 79%; height: 72%; opacity: .7; }
   .page-home .dashboard-section-heading h2 { font-size: clamp(42px, 8vw, 62px); }
   .page-home .dashboard-items--grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 19px 12px; }
-  .page-home .dashboard-section--favourites .dashboard-items--grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .page-home .dashboard-items--collections.dashboard-items--grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 540px) {
   .odyssey-opening {
-    min-height: max(745px, calc(100svh - 62px));
+    min-height: max(720px, calc(100svh - 62px));
     padding-top: 43px;
     padding-bottom: 22px;
   }
@@ -706,21 +549,13 @@
   .odyssey-shortcuts { gap: 6px; }
   .odyssey-shortcuts a { min-height: 39px; padding-inline: 8px; font-size: 8px; }
   .odyssey-coordinate { font-size: 6px; }
-  .page-home .odyssey-chapter {
-    min-height: max(670px, 100svh);
-    padding-block: 74px 84px;
+  .page-home .odyssey-chapter[data-scroll-pinned="true"] { min-height: 145svh; }
+  .page-home .odyssey-chapter[data-scroll-pinned="true"] .odyssey-chapter-content {
+    height: calc(100svh - var(--nav-height, 66px) - env(safe-area-inset-bottom));
+    min-height: 560px;
+    padding-block: 40px 18px;
   }
-  .odyssey-scene-art {
-    top: 5%;
-    right: -35%;
-    width: 105%;
-    height: 66%;
-    opacity: .34;
-  }
-  .odyssey-scene-fragment--1 { top: 12%; left: 16%; width: 31%; height: 64%; }
-  .odyssey-scene-fragment--2 { top: 19%; left: 46%; width: 28%; height: 56%; }
-  .odyssey-scene-fragment--3 { top: 1%; right: 5%; width: 19%; height: 42%; }
-  .odyssey-chapter-content { padding-top: 20px; }
+  .page-home .odyssey-chapter[data-scroll-pinned="false"] { padding-block: 44px; }
   .page-home .dashboard-section-heading {
     align-items: flex-start;
     gap: 10px;
@@ -741,18 +576,7 @@
     scroll-snap-type: x proximity;
   }
   .page-home .dashboard-items--shelf > .media-card-wrap { flex-basis: 148px; }
-  .page-home .dashboard-section--recentlyAdded .dashboard-items--shelf > .dashboard-card-recent--lead {
-    flex-basis: min(88vw, 340px);
-  }
-  .page-home .dashboard-section--recentlyAdded .dashboard-card-recent--lead .media-card {
-    min-height: 196px;
-    grid-template-columns: minmax(100px, .78fr) minmax(120px, 1fr);
-  }
-  .page-home .dashboard-section--recentlyAdded .dashboard-card-recent--lead .media-card-art { min-height: 196px; }
-  .page-home .dashboard-section--recentlyAdded .dashboard-card-recent--lead .media-card-info { padding: 10px; }
-  .page-home .dashboard-section--recentlyAdded .dashboard-card-recent--lead .media-card-title { font-size: 21px; }
   .page-home .dashboard-items--grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 10px; }
-  .page-home .dashboard-section--favourites .dashboard-items--grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .page-home .dashboard-items--collections.dashboard-items--grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .page-home .dashboard-items--collections.dashboard-items--shelf > .collection-card { flex-basis: 230px; }
   .page-home .dashboard-items--collections .collection-cover { min-height: 140px; }
@@ -762,14 +586,14 @@
   }
   .page-home .dashboard-section--randomDiscovery .dashboard-card--random { width: min(72%, 210px); }
   .page-home .dashboard-section--randomDiscovery .dashboard-refresh { min-height: 43px; font-size: 8px; }
-  .odyssey-ending { min-height: 690px; }
+  .odyssey-ending { min-height: 620px; }
   .odyssey-ending h2 { font-size: clamp(61px, 14vw, 85px); }
   .odyssey-ending-copy { max-width: 260px; font-size: 10px; }
   .odyssey-ending-foot { max-width: 190px; font-size: 6px; line-height: 1.5; }
 }
 @media (max-width: 360px) {
   .odyssey-title { font-size: 57px; }
-  .odyssey-opening { min-height: 720px; }
+  .odyssey-opening { min-height: 700px; }
   .page-home .dashboard-section-heading { flex-direction: column; }
   .page-home .dashboard-section-meta { align-items: flex-start; flex-direction: row; gap: 12px; }
   .odyssey-coordinate { gap: 7px; }
