@@ -6,34 +6,41 @@ import { createEditorialRevealController } from "../components/editorial-reveals
 import { escapeHTML } from "../utils/dom.js";
 
 export function renderHome() {
-  return '<div class="page page-home editorial-home">' +
-    '<section class="editorial-hero" data-editorial-scene="hero" aria-labelledby="home-editorial-title">' +
-      '<div class="editorial-hero-main" data-editorial-reveal="hero-copy"><p class="eyebrow editorial-kicker"><span class="eyebrow-line"></span> YOUR PERSONAL CULTURE ARCHIVE</p>' +
-        '<h1 id="home-editorial-title" class="editorial-title">Your worlds,<br><em>in one place.</em></h1>' +
-        '<p class="editorial-hero-intro">A personal record of the stories, places and experiences that stay with you.</p>' +
-        '<a class="editorial-hero-link" href="#/library">Explore your archive <span aria-hidden="true">↓</span></a></div>' +
-      '<div id="home-editorial-art" class="editorial-hero-art" aria-hidden="true" hidden></div>' +
-      '<div class="editorial-compass" data-editorial-reveal="hero-mark" aria-hidden="true"><span>O</span><i>✣</i><small>EST. YOURS</small></div>' +
-      '<div class="editorial-hero-base" data-editorial-reveal="hero-stats">' +
-        '<div class="editorial-stats" aria-label="Archive statistics">' +
-          '<div><strong id="home-total">—</strong><span>ENTRIES IN YOUR ARCHIVE</span></div>' +
+  return '<div class="page page-home odyssey-home">' +
+    '<section class="odyssey-opening" data-journey-scene="opening" aria-labelledby="home-editorial-title">' +
+      '<div class="odyssey-opening-art" id="home-editorial-art" aria-hidden="true">' +
+        '<span class="odyssey-art-orbit odyssey-art-orbit--outer"></span><span class="odyssey-art-orbit odyssey-art-orbit--inner"></span>' +
+        '<span class="odyssey-art-seal">O<span>✣</span></span>' +
+      '</div>' +
+      '<div class="odyssey-opening-copy" data-editorial-reveal="opening-copy">' +
+        '<p class="eyebrow odyssey-kicker"><span class="eyebrow-line"></span> YOUR PERSONAL CULTURE ARCHIVE</p>' +
+        '<h1 id="home-editorial-title" class="odyssey-title">A life in<br><em>other worlds.</em></h1>' +
+        '<p class="odyssey-opening-intro">The stories you followed. The worlds you explored. The things that stayed.</p>' +
+        '<a class="odyssey-enter-link" href="#/library">ENTER YOUR ARCHIVE <span aria-hidden="true">↘</span></a>' +
+      '</div>' +
+      '<div class="odyssey-opening-bottom" data-editorial-reveal="opening-details">' +
+        '<div class="odyssey-stats" aria-label="Archive statistics">' +
+          '<div><strong id="home-total">—</strong><span>ARCHIVED</span></div>' +
           '<div><strong id="home-in-progress">—</strong><span>IN PROGRESS</span></div>' +
           '<div><strong id="home-completed">—</strong><span>COMPLETED</span></div>' +
         '</div>' +
-        '<nav class="editorial-shortcuts" aria-label="Archive shortcuts">' +
-          '<a href="#/library"><span aria-hidden="true">⌕</span> Search & library</a>' +
-          '<a href="#/collections"><span aria-hidden="true">▤</span> Collections</a>' +
-          '<a href="#/add"><span aria-hidden="true">＋</span> Add media</a>' +
-          '<a href="#/settings"><span aria-hidden="true">⚙</span> Settings</a>' +
+        '<nav class="odyssey-shortcuts" aria-label="Archive shortcuts">' +
+          '<a href="#/library">Library <span>↗</span></a><a href="#/collections">Collections <span>↗</span></a>' +
+          '<a href="#/add">Add something <span>＋</span></a><a href="#/settings">Shape this space <span>↗</span></a>' +
         '</nav>' +
       '</div>' +
+      '<span class="odyssey-coordinate">ODYSSEY / PERSONAL ARCHIVE <i>01 — ∞</i></span>' +
     '</section>' +
-    '<div id="home-dashboard-sections" class="dashboard-sections" aria-live="polite">' +
+    '<div id="home-dashboard-sections" class="odyssey-journey" aria-live="polite">' +
       '<div class="dashboard-loading"><span class="compass-glyph" aria-hidden="true">✣</span><p>Arranging your archive…</p></div>' +
     '</div>' +
-    '<section class="dashboard-closing-note editorial-closing-scene" data-editorial-scene="closing" data-editorial-reveal="closing"><span aria-hidden="true">✣</span>' +
-      '<p>Not everything needs a review.<br><em>Some things just deserve a place.</em></p>' +
-      '<a class="editorial-hero-link" href="#/library">Return to your archive <span aria-hidden="true">↗</span></a>' +
+    '<section class="odyssey-ending" data-journey-scene="ending" data-editorial-reveal="ending">' +
+      '<span class="odyssey-ending-mark" aria-hidden="true">✣</span>' +
+      '<p class="eyebrow">THE ARCHIVE CONTINUES</p>' +
+      '<h2>Some worlds<br><em>stay with us.</em></h2>' +
+      '<p class="odyssey-ending-copy">Keep the ones that matter. Come back whenever you like.</p>' +
+      '<a class="odyssey-enter-link" href="#/library">RETURN TO YOUR ARCHIVE <span aria-hidden="true">↗</span></a>' +
+      '<span class="odyssey-ending-foot">ODYSSEY · EVERY EXPERIENCE LEAVES A TRACE</span>' +
     '</section>' +
   '</div>';
 }
@@ -58,22 +65,15 @@ function safeArtworkURL(value) {
 function updateHeroArtwork(root, records) {
   const host = root.querySelector("#home-editorial-art");
   if (!host) return;
-  const record = records.find((item) => safeArtworkURL(item.mediaItem?.coverUrl));
-  const source = safeArtworkURL(record?.mediaItem?.coverUrl);
-  host.replaceChildren();
-  if (!source) {
-    host.hidden = true;
-    return;
-  }
-
-  const image = document.createElement("img");
-  image.src = source;
-  image.alt = "";
-  image.loading = "lazy";
-  image.decoding = "async";
-  image.draggable = false;
-  host.append(image);
-  host.hidden = false;
+  const valid = (records || []).filter((record) => safeArtworkURL(record.mediaItem?.coverUrl)).slice(0, 3);
+  const fragments = valid.map((record, index) =>
+    '<span class="odyssey-opening-fragment odyssey-opening-fragment--' + (index + 1) + '">' +
+      '<img src="' + escapeHTML(safeArtworkURL(record.mediaItem.coverUrl)) + '" alt="" loading="' +
+      (index === 0 ? "eager" : "lazy") + '" decoding="async" referrerpolicy="no-referrer">' +
+    '</span>'
+  ).join("");
+  host.querySelectorAll(".odyssey-opening-fragment").forEach((node) => node.remove());
+  host.insertAdjacentHTML("beforeend", fragments);
 }
 
 export function mountHome(root) {
@@ -118,17 +118,12 @@ export function mountHome(root) {
       state.records,
       state.sections.randomDiscovery?.[0]?.entry?.id || ""
     );
-
-    // Replace only the discovery scene; all other scene progress and reveal state stays intact.
     const current = root.querySelector('[data-dashboard-section="randomDiscovery"]');
     const preference = state.preferences.sections.find((section) =>
       section.id === "randomDiscovery" && section.visible
     );
     if (!current || !preference) return;
-    const markup = renderDashboardSections(state, {
-      ...state.preferences,
-      sections: [preference]
-    });
+    const markup = renderDashboardSections(state, { ...state.preferences, sections: [preference] });
     const holder = document.createElement("div");
     holder.innerHTML = markup;
     const replacement = holder.firstElementChild;
