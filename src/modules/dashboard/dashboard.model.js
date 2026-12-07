@@ -28,7 +28,6 @@ export function createDefaultDashboardPreferences() {
 export function normalizeDashboardPreferences(source) {
   const defaults = createDefaultDashboardPreferences();
   const provided = Array.isArray(source?.sections) ? source.sections : [];
-  const byId = new Map(provided.filter((item) => item && typeof item.id === "string").map((item) => [item.id, item]));
   const sections = [];
   const seen = new Set();
 

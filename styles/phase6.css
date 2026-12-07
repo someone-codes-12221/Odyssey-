@@ -247,7 +247,7 @@
 @media (max-width: 350px) {
   .dashboard-title { font-size: 54px; }
   .dashboard-pref-main { align-items: flex-start; }
-  .dashboard-pref-order-controls button { width: 31px; }
+  .dashboard-order-controls button { width: 31px; }
   .dashboard-pref-options { grid-template-columns: minmax(0, 1fr); }
   .dashboard-setting-field { flex-direction: row; align-items: center; }
   .dashboard-single-pick { justify-content: flex-start; }
