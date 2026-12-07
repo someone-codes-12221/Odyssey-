@@ -7,8 +7,34 @@ const definitions = new Map(DASHBOARD_SECTIONS.map((section) => [section.id, sec
 
 function revealAttributes(enabled, role, order = 0) {
   if (!enabled) return "";
-  const delay = Math.min(Math.max(Number(order) || 0, 0), 7) * 55;
+  const delay = Math.min(Math.max(Number(order) || 0, 0), 7) * 45;
   return ' data-editorial-reveal="' + role + '" style="--editorial-delay:' + delay + 'ms"';
+}
+
+function safeArtworkURL(value) {
+  if (!value) return "";
+  try {
+    const url = new URL(String(value), window.location.href);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.href : "";
+  } catch {
+    return "";
+  }
+}
+
+function renderSceneArtwork(sectionId, items) {
+  const sources = (items || []).slice(0, 3).map((item) => {
+    const value = sectionId === "collections" ? item.coverUrl : item.mediaItem?.coverUrl;
+    return safeArtworkURL(value);
+  }).filter(Boolean);
+  const fragments = sources.map((source, index) =>
+    '<span class="odyssey-scene-fragment odyssey-scene-fragment--' + (index + 1) + '">' +
+      '<img src="' + escapeHTML(source) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' +
+    '</span>'
+  ).join("");
+  return '<div class="odyssey-scene-art" aria-hidden="true">' +
+    '<span class="odyssey-scene-orbit odyssey-scene-orbit--one"></span>' +
+    '<span class="odyssey-scene-orbit odyssey-scene-orbit--two"></span>' +
+    '<span class="odyssey-scene-glyph">✣</span>' + fragments + '</div>';
 }
 
 function relativeDate(value) {
@@ -114,7 +140,7 @@ export function renderDashboardSections(data, preferences, options = {}) {
   }
 
   const editorial = options.preview !== true;
-  return visibleSections.map((preference) => {
+  return visibleSections.map((preference, sceneIndex) => {
     const definition = definitions.get(preference.id);
     if (!definition) return "";
     const allItems = data?.sections?.[preference.id] || [];
@@ -122,21 +148,28 @@ export function renderDashboardSections(data, preferences, options = {}) {
     const items = allItems.slice(0, limit);
     const destination = preference.id === "collections" ? "#/collections" : "#/library";
     const layout = ["shelf", "grid", "list"].includes(preference.layout) ? preference.layout : definition.layout;
-    const content = renderSectionContent(preference.id, items, layout, editorial);
-    const countLabel = preference.id === "randomDiscovery" ? "ONE FROM YOUR LIBRARY" :
-      preference.id === "collections" ? items.length + (items.length === 1 ? " SHELF" : " SHELVES") :
-      items.length + (items.length === 1 ? " ENTRY" : " ENTRIES");
     const previewClass = options.preview ? " dashboard-section-preview" : "";
-    const sceneAttribute = editorial ? ' data-editorial-scene="' + definition.id + '"' : "";
-    return '<section class="dashboard-section dashboard-section--' + definition.id + previewClass + '"' +
-      sceneAttribute + ' data-dashboard-section="' + definition.id + '">' +
-      '<div class="editorial-scene-inner"><div class="dashboard-section-heading"' + revealAttributes(editorial, "heading") +
-      '><div><p class="eyebrow">' + escapeHTML(definition.eyebrow) + '</p><h2>' + escapeHTML(definition.title) +
-      '<span class="accent-period">.</span></h2><p class="dashboard-section-description">' + escapeHTML(definition.description) +
-      '</p></div><div class="dashboard-section-meta"><span>' + escapeHTML(countLabel) + '</span>' +
-      (preference.id === "randomDiscovery" ? "" :
-        '<a class="text-link" href="' + destination + '">' +
-        (preference.id === "collections" ? "All collections" : "Open library") + ' ↗</a>') +
-      '</div></div>' + renderSectionContentMarkup(preference.id, items, layout, editorial) + '</div></section>';
+    const sceneAttribute = editorial ? ' data-journey-scene="' + definition.id + '"' : "";
+    const art = editorial ? renderSceneArtwork(preference.id, items) : "";
+    return '<section class="dashboard-section odyssey-chapter odyssey-chapter--' + definition.id + previewClass + '"' +
+      sceneAttribute + ' data-dashboard-section="' + definition.id + '">' + art +
+      '<div class="odyssey-chapter-content">' +
+        '<div class="dashboard-section-heading"' + revealAttributes(editorial, "heading", sceneIndex) + '>' +
+          '<div><p class="eyebrow">' + escapeHTML(definition.eyebrow) + '</p><h2>' + escapeHTML(definition.title) +
+          '<span class="accent-period">.</span></h2><p class="dashboard-section-description">' + escapeHTML(definition.description) +
+          '</p></div><div class="dashboard-section-meta"><span>' +
+          (preference.id === "randomDiscovery" ? "ONE FROM YOUR LIBRARY" :
+            preference.id === "collections" ? items.length + (items.length === 1 ? " SHELF" : " SHELVES") :
+            items.length + (items.length === 1 ? " ENTRY" : " ENTRIES")) + '</span>' +
+          (preference.id === "randomDiscovery" ? "" :
+            '<a class="text-link" href="' + destination + '">' +
+            (preference.id === "collections" ? "All collections" : "Open library") + ' ↗</a>') +
+          '</div>' +
+        '</div>' +
+        renderSectionContentMarkup(preference.id, items, layout, editorial) +
+      '</div>' +
+      '<span class="odyssey-chapter-index" aria-hidden="true">' + String(sceneIndex + 2).padStart(2, "0") + ' / ' +
+        String(visibleSections.length + 2).padStart(2, "0") + '</span>' +
+    '</section>';
   }).join("");
 }
