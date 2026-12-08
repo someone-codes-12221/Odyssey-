@@ -108,7 +108,7 @@ export function renderDashboardSections(data, preferences, options = {}) {
     const destination = preference.id === "collections" ? "#/collections" : "#/library";
     const layout = ["shelf", "grid", "list"].includes(preference.layout) ? preference.layout : definition.layout;
     const previewClass = options.preview ? " dashboard-section-preview" : "";
-    const pinned = items.length > 0 ? layout === "shelf" : preference.id === "collections";
+    const pinned = false;
     const scrollAttributes = editorial
       ? ' data-scroll-scene="true" data-scroll-pinned="' + String(pinned) + '"'
       : "";
