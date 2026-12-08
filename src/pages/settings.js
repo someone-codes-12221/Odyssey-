@@ -47,7 +47,7 @@ function chooseRandomRecord(records, previousId = "") {
 
 export function renderSettings() {
   return '<div class="page page-settings">' +
-    '<section class="page-intro"><p class="eyebrow">MAKE IT YOURS</p><div class="page-title-row"><h1 class="page-title">Settings<span class="accent-period">.</span></h1><span class="page-index">PREFERENCES</span></div><p class="page-lede">A few small choices for how your personal archive feels and behaves.</p></section>' +
+    '<section class="page-intro"><p class="eyebrow">MAKE IT YOURS</p><div class="page-title-row"><h1 class="page-title">Settings<span class="accent-period">.</span></h1><span class="page-index">PREFERENCES</span></div><p class="page-lede">A few small choices for how your personal archive feels and behaves.</p><a class="button button-dark" href="#/customization">Open Customization Studio <span aria-hidden="true">↗</span></a></section>' +
     '<section class="settings-section"><div><p class="eyebrow">APPEARANCE</p><h2 class="settings-heading">Choose your atmosphere.</h2><p class="settings-copy">Your choice is saved on this device. System Default follows your Android or browser appearance setting.</p></div>' +
       '<div><fieldset class="theme-options" id="theme-options"><legend class="visually-hidden">Theme preference</legend>' +
         '<label class="theme-option"><input type="radio" name="theme" value="light"><span class="theme-swatch theme-swatch-light" aria-hidden="true"></span><span><strong>Light Mode</strong><small>Warm paper and deep ink</small></span></label>' +
