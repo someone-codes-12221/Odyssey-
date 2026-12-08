@@ -7,6 +7,7 @@ import { renderInsights } from "./pages/insights.js";
 import { renderItemPage, mountItemPage } from "./pages/item.js";
 import { renderSettings, mountSettings } from "./pages/settings.js";
 import { renderCataloguePage, mountCataloguePage } from "./pages/catalogue.js";
+import { renderCustomization, mountCustomization } from "./pages/customization.js";
 
 const routes = {
   home: { render: renderHome, mount: mountHome },
@@ -15,6 +16,7 @@ const routes = {
   collections: { render: renderCollections, mount: mountCollections },
   insights: { render: renderInsights },
   settings: { render: renderSettings, mount: mountSettings },
+  customization: { render: renderCustomization, mount: mountCustomization },
   item: { render: renderItemPage, mount: mountItemPage },
   catalogue: { render: renderCataloguePage, mount: mountCataloguePage }
 };
