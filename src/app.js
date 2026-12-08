@@ -1,6 +1,7 @@
 import { initRouter } from "./router.js";
 import { openDatabase } from "./core/database.js";
 import { initializeTheme } from "./core/theme.js";
+import { initializeCustomization } from "./modules/customization/customization.service.js";
 
 const storageStatus = document.getElementById("storage-status");
 const pwaStatus = document.getElementById("pwa-status");
@@ -44,6 +45,7 @@ async function registerOfflineShell() {
 
 async function boot() {
   await initializeTheme();
+  await initializeCustomization();
   initRouter();
   initializeLocalDatabase();
   registerOfflineShell();
