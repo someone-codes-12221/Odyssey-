@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "odyssey-shell-";
-const CACHE_VERSION = "v15";
+const CACHE_VERSION = "v16";
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
 const APP_SHELL = [
@@ -7,9 +7,10 @@ const APP_SHELL = [
   "./styles/variables.css", "./styles/base.css", "./styles/layout.css",
   "./styles/components.css", "./styles/pages.css", "./styles/responsive-fixes.css",
   "./styles/theme.css", "./styles/phase2.css", "./styles/catalog.css", "./styles/phase4.css", "./styles/phase5.css",
-  "./styles/phase6.css", "./styles/phase7.css",
+  "./styles/phase6.css", "./styles/phase7.css", "./styles/customization.css",
   "./src/app.js", "./src/router.js",
   "./src/core/database.js", "./src/core/storage.js", "./src/core/events.js", "./src/core/theme.js",
+  "./src/modules/customization/customization.service.js",
   "./src/components/shell.js", "./src/components/empty-state.js",
   "./src/components/media-card.js", "./src/components/media-form.js",
   "./src/components/favourite-control.js", "./src/components/journal-editor.js",
@@ -21,7 +22,7 @@ const APP_SHELL = [
   "./src/components/collection-picker.js", "./src/components/library-entry-picker.js",
   "./src/components/collection-detail.js",
   "./src/components/dashboard-sections.js", "./src/components/editorial-reveals.js",
-  "./src/pages/home.js", "./src/pages/library.js", "./src/pages/add.js",
+  "./src/pages/home.js", "./src/pages/library.js", "./src/pages/add.js", "./src/pages/customization.js",
   "./src/pages/collections.js", "./src/pages/insights.js", "./src/pages/item.js", "./src/pages/settings.js", "./src/pages/catalogue.js",
   "./src/modules/library/library.model.js", "./src/modules/library/library.validation.js",
   "./src/modules/library/library.repository.js", "./src/modules/library/library.service.js",
